@@ -245,11 +245,37 @@ function retarget(){doll.root.updateMatrixWorld(true);const m=model.map;
   for(const k of ORDER)if(m[k]){const b=m[k],d=wq(doll[k]).multiply(model.align[k]).multiply(model.q0[k]);b.quaternion.copy(wq(b.parent).invert().multiply(d));
     if(k=='hips'){const t=model.hip0.clone();t.x+=doll.hips.position.x;t.y+=(doll.hips.position.y-1.56)*model.legK+doll.root.position.y;b.parent.worldToLocal(t);b.position.copy(t)}
     b.updateMatrixWorld(true)}}
+// 반 바퀴 도는 동작을 반대 방향에서 한 번 더 이어서 제자리로 돌아온다.
+function loopTurn(source){
+  const clip=source.clone(),half=source.duration+.14;
+  const rotation=new T.Quaternion().setFromAxisAngle(new V3(0,1,0),Math.PI);
+  for(const track of clip.tracks){
+    const times=track.times,values=track.values;
+    const second=values.slice();
+    if(track.name.endsWith('Hips.position')){
+      // 무대 중앙에 맞춰 수평 보폭만 줄이고 상하 움직임은 유지한다.
+      for(const axis of [0,2]){
+        const center=(values[axis]+values[values.length-3+axis])/2;
+        for(let j=axis;j<values.length;j+=3){
+          values[j]=(values[j]-center)*.42;
+          second[j]=-values[j]
+        }
+      }
+    }else if(track.name.endsWith('Hips.quaternion')){
+      const q=new T.Quaternion();
+      for(let j=0;j<values.length;j+=4)q.fromArray(values,j).premultiply(rotation).toArray(second,j)
+    }
+    track.times=new Float32Array([...times,...times.map(t=>t+half),2*half]);
+    track.values=new Float32Array([...values,...second,...values.slice(0,values.length/times.length)])
+  }
+  clip.duration=2*half;
+  return clip
+}
 /* GLB에 들어 있는 동작: 이름으로 역할을 나눈다 (대기, 선택 액션, 반응, 춤) */
 function roles(m,ermyu){const f=q=>m.clips.filter(c=>q.test(c.name)),w=f(/wave|greet|hello/i),d=f(/danc|tightrope/i);let i=f(/idle|stand/i)[0];const jump=f(/^Happy_jump_f$/i)[0],walk=f(/^Walking$/i)[0],run=f(/^Running$/i)[0];
-  if(ermyu&&d.length&&w.length&&walk&&run){
-    const idle=T.AnimationUtils.subclip(walk,'idle',0,1,30);idle.duration=1;
-    m.anim={idle,react:w[0],dances:[...d,...w,walk,run],opening:0};
+  const turn=f(/^Walk_Turn_Right_Female$/i)[0];
+  if(ermyu&&i&&turn&&w.length&&walk&&run){
+    m.anim={idle:i,react:w[0],dances:[loopTurn(turn),...w,walk,run],opening:0};
   }else if(ermyu&&jump&&walk&&run){
     // 인게임 에르뮤는 점프 직전의 선 자세로 대기한다.
     const idle=T.AnimationUtils.subclip(jump,'idle',0,1,30);idle.duration=1;
