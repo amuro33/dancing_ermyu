@@ -53,6 +53,7 @@ node src/build.js
 
 | 파일 | 캐릭터 |
 |---|---|
+| `models/bunny.glb` | 플레이어가 조종하는 당근 토끼 |
 | `models/elf-web.glb` | 에르뮤 (캐릭터 선택 화면) |
 | `models/ermyu-web.glb` | 에르뮤 (플레이 및 클리어 화면, 리깅, 기쁨 점프, 걷기, 달리기) |
 | `models/punk-web.glb` | 움찡 (리깅, 춤 포함) |

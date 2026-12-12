@@ -21,6 +21,7 @@
 !/src/serve.js
 !/src/t.js
 /models/*
+!/models/bunny.glb
 !/models/elf-web.glb
 !/models/ermyu-web.glb
 !/models/punk-web.glb
