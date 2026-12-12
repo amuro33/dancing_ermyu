@@ -101,6 +101,20 @@ dd{margin:0}
  dl{margin-top:12px;gap:2px 12px}.panel p{margin-bottom:12px}
 }
 @media(max-height:620px) and (min-aspect-ratio:1/1){#title h2{font-size:28px;margin-bottom:10px}.row{margin-top:12px}#title h3{margin:10px 0 6px}}
+dialog{width:min(410px,94vw);max-height:92dvh;overflow:auto;touch-action:pan-y;background:linear-gradient(150deg,#400d1a,#19090e 62%);color:var(--ink);border:1px solid var(--gold);border-radius:10px;padding:26px;text-align:center;box-shadow:0 20px 70px #0009}
+dialog::backdrop{background:#0f0207a8;backdrop-filter:blur(5px)}
+dialog small{letter-spacing:.18em;color:var(--gold);font-weight:600}
+dialog h2{font:400 32px/1.2 "Black Han Sans",sans-serif;margin:10px 0 16px}
+dialog p{font-size:14px;margin:10px 0 16px;color:#f6dfcc}
+#nick{width:100%;font-weight:600;font-family:inherit;font-size:20px;padding:12px;background:#130609;color:white;border:1px solid #d8ad6299;border-radius:5px;text-align:center;user-select:text}
+#entry button{width:100%}
+#board table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+#board td,#board th{padding:6px 3px;border-bottom:1px solid #ffffff1c}
+#board th,#board tbody tr:first-child,#personal{color:var(--gold)}
+#board tr.mine{background:#b3122c80}
+#board td:last-child{text-align:right;font-weight:600}
+#board .row{justify-content:center}
+@media(max-width:410px){#select nav button{padding:0 5px;font-size:13px}dialog{padding:18px}}
 </style>
 </head>
 <body>
@@ -124,7 +138,7 @@ dd{margin:0}
   <button class="side" id="c0" disabled><span>불러오는 중</span></button>
   <button class="side" id="c1" disabled><span>불러오는 중</span></button>
   <div id="card"><b id="cname"></b><p id="cdesc"></p><button id="pickgo" class="main" disabled></button></div>
-  <nav><button data-go="help">조작법</button><button data-go="model">내 모델 넣기</button></nav>
+  <nav><button id="editNick">닉네임 변경</button><button id="showRank">전체 순위</button><button data-go="help">조작법</button><button data-go="model">내 모델 넣기</button></nav>
 </section>
 <section id="title" class="panel">
   <div data-page="help" hidden>
@@ -156,7 +170,17 @@ dd{margin:0}
     <p id="load" role="status"></p>
   </div>
 </section>
-<section id="end" class="panel" hidden><h2 id="eh"></h2><p id="ep"></p><div class="row"><button id="go" class="main"></button><button id="alt"></button></div></section>
+<section id="end" class="panel" hidden><h2 id="eh"></h2><p id="ep"></p><div class="row"><button id="go" class="main"></button><button id="alt"></button><button id="endRank">전체 순위</button></div></section>
+<dialog id="entry" aria-labelledby="welcome"><form id="join">
+<small>✦ 이찌방 땅다먹기 ✦</small>
+<h2 id="welcome"><label for="nick">닉네임을 입력하세요</label></h2>
+<input id="nick" maxlength="10" autocomplete="off" spellcheck="false" placeholder="한글·영문·숫자·_  1~10자" required autofocus>
+<p id="notice" aria-live="polite">닉네임과 최고 점수가 전체 순위에 공개돼요.<br>개인정보는 넣지 마세요.</p>
+<button class="main" id="joinButton">캐릭터 선택하기</button></form></dialog>
+<dialog id="board" aria-labelledby="rankTitle"><small>✦ TOP 10 ✦</small><h2 id="rankTitle">전체 순위</h2>
+<table><thead><tr><th>순위</th><th>닉네임</th><th>단계</th><th>점수</th></tr></thead><tbody id="records"></tbody></table>
+<p id="rankStatus" role="status"></p><p id="personal"></p>
+<div class="row"><button id="refreshRank">새로고침</button><button id="closeRank" class="main" autofocus>닫기</button></div></dialog>
 <div id="drop" hidden>GLB를 여기에 놓으세요</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">

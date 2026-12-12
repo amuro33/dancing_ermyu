@@ -2,7 +2,7 @@
 let held=[],joy=null,tap=null;
 const KEY={ArrowRight:0,KeyD:0,ArrowLeft:1,KeyA:1,ArrowUp:2,KeyW:2,ArrowDown:3,KeyS:3};
 const wants=()=>joy||(tap?[tap,...held]:held).map(k=>DIRS[KEY[k]]);
-addEventListener('keydown',e=>{
+addEventListener('keydown',e=>{if(dialogOpen()||e.isComposing)return;
   if(e.code in KEY){e.preventDefault();if(!e.repeat)tap=e.code,held=[e.code,...held.filter(k=>k!=e.code)]}
   else if(e.repeat)return;
   else if(e.code=='KeyP'||e.code=='Escape')pause();else if(e.code=='KeyM')$('mute').click()});
@@ -18,7 +18,7 @@ st.onpointerup=st.onpointercancel=()=>{joy=null;kn.style.transform=''};
 /* ---------- 화면 UI ---------- */
 let toastT;
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1300)}
-function panel(h,p,a,b){$('eh').textContent=h;$('ep').textContent=p;$('go').textContent=a;$('alt').textContent=b;$('end').hidden=false}
+function panel(h,p,a,b){$('endRank').hidden=G.state==='pause';$('eh').textContent=h;$('ep').textContent=p;$('go').textContent=a;$('alt').textContent=b;$('end').hidden=false}
 function mode(){syncMusic();shell.material.opacity=G.state=='title'?.7:1;document.body.classList.toggle('play',G.state=='play'||G.state=='dead');document.body.classList.toggle('clear',G.state=='clear');
   const t=G.state=='title';document.body.classList.toggle('title',t);$('title').hidden=!t||pageNow=='home';$('select').hidden=!t||pageNow!='home';$('hud').hidden=G.state=='title';$('map').hidden=$('pause').hidden=!(G.state=='play'||G.state=='dead')}
 function hud(){const s=STAGES[G.stage];$('sname').textContent=`${G.stage+1}. ${s.name}`;$('left').textContent=G.state=='clear'?0:need();$('score').textContent=G.score.toLocaleString();$('hearts').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<G.lives?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label','목숨 '+G.lives)}
@@ -89,7 +89,7 @@ const picking=()=>G.state=='title'&&pageNow=='home';
 function view(){const d=picking(),t=G.state=='title';if(t)$('toast').classList.remove('on');key.angle=d?.2:.34;key.penumbra=d?.8:.55;if(!d){key.target.position.set(0,1.3,0);key.position.set(3.2,7.4,5.2);shock.visible=false}doll.root.visible=!d&&!model;
   for(const c of CAST)if(c.model){c.model.holder.visible=d||c.model==model;if(!d)tint(c.model,1)}if(own)own.holder.visible=!d&&own==model;
   if(d){shards.count=0;bits.length=0}else if(t){idle()}if(t)shell.visible=grid.visible=rails.visible=net.visible=!d;if(t)mode()}
-addEventListener('keydown',e=>{
+addEventListener('keydown',e=>{if(dialogOpen()||e.isComposing)return;
   if(G.state==='clear'&&e.code==='Space'){
     e.preventDefault();
     if(!e.repeat)$('go').click();
@@ -130,7 +130,7 @@ function minimap(){mc.drawImage(mb,0,0);const dot=(p,n,c,r)=>{mc.fillStyle=c;mc.
 let zoom=1;try{zoom=clamp(+localStorage.dancecut_zoom||1,.6,1.6)}catch{}
 const setZoom=z=>{zoom=clamp(z,.6,1.6);try{localStorage.dancecut_zoom=zoom}catch{}};
 addEventListener('wheel',e=>{if(G.state=='play'||G.state=='dead')setZoom(zoom*Math.exp(-e.deltaY*.001))},{passive:true});
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey)return;if(e.key=='='||e.key=='+')setZoom(zoom*1.1);else if(e.key=='-')setZoom(zoom/1.1)});
+addEventListener('keydown',e=>{if(dialogOpen()||e.isComposing)return;if(e.ctrlKey||e.metaKey)return;if(e.key=='='||e.key=='+')setZoom(zoom*1.1);else if(e.key=='-')setZoom(zoom/1.1)});
 $('full').hidden=!document.fullscreenEnabled;$('full').onclick=async()=>{$('full').blur();try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{toast('이 화면에서는 전체 화면을 쓸 수 없어요')}};
 document.addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'창으로':'전체 화면');
 let camA=0,camY=1.6,camD=6,offX=0,offY=0,W=0,Hh=0;const cp=new V3(),look=new V3();
@@ -188,5 +188,5 @@ let prev=performance.now();
 let slow=0,seen=0;
 function loop(ms){const raw=ms-prev;if(raw<200){seen++;if(raw>24)slow++;if(seen>=90){if(slow>55&&ren.getPixelRatio()>.75){ren.setPixelRatio(Math.max(.75,ren.getPixelRatio()*.75));size()}seen=slow=0}}const dt=clamp((ms-prev)/1000,0,.05);prev=ms;if(G.state!='pause')update(dt,ms/1000);draw(G.state=='pause'?0:dt,ms/1000);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-(async()=>{await fetchCast(0);await fetchCast(1);$('c'+cur).focus({focusVisible:false});})();
-window.proto={CAST,choose,ren,confirmCast,G,T,doll,dance,turn,take,get model(){return model},get pl(){return pl},get zoom(){return zoom},get S(){return S},get TE(){return TE},get bugs(){return bugs},get foes(){return foes},get fx(){return fx},update,draw,begin,win,pct,hold(d){held=d},set time(t){G.time=t}};
+(async()=>{await fetchCast(0);await fetchCast(1);if(!dialogOpen()&&G.state==='title'&&document.activeElement===document.body)$('c'+cur).focus({focusVisible:false});})();
+if(['localhost','127.0.0.1'].includes(location.hostname))window.proto={CAST,choose,ren,confirmCast,G,T,doll,dance,turn,take,get model(){return model},get pl(){return pl},get zoom(){return zoom},get S(){return S},get TE(){return TE},get bugs(){return bugs},get foes(){return foes},get fx(){return fx},update,draw,begin,win,pct,hold(d){held=d},set time(t){G.time=t}};

@@ -101,6 +101,20 @@ dd{margin:0}
  dl{margin-top:12px;gap:2px 12px}.panel p{margin-bottom:12px}
 }
 @media(max-height:620px) and (min-aspect-ratio:1/1){#title h2{font-size:28px;margin-bottom:10px}.row{margin-top:12px}#title h3{margin:10px 0 6px}}
+dialog{width:min(410px,94vw);max-height:92dvh;overflow:auto;touch-action:pan-y;background:linear-gradient(150deg,#400d1a,#19090e 62%);color:var(--ink);border:1px solid var(--gold);border-radius:10px;padding:26px;text-align:center;box-shadow:0 20px 70px #0009}
+dialog::backdrop{background:#0f0207a8;backdrop-filter:blur(5px)}
+dialog small{letter-spacing:.18em;color:var(--gold);font-weight:600}
+dialog h2{font:400 32px/1.2 "Black Han Sans",sans-serif;margin:10px 0 16px}
+dialog p{font-size:14px;margin:10px 0 16px;color:#f6dfcc}
+#nick{width:100%;font-weight:600;font-family:inherit;font-size:20px;padding:12px;background:#130609;color:white;border:1px solid #d8ad6299;border-radius:5px;text-align:center;user-select:text}
+#entry button{width:100%}
+#board table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+#board td,#board th{padding:6px 3px;border-bottom:1px solid #ffffff1c}
+#board th,#board tbody tr:first-child,#personal{color:var(--gold)}
+#board tr.mine{background:#b3122c80}
+#board td:last-child{text-align:right;font-weight:600}
+#board .row{justify-content:center}
+@media(max-width:410px){#select nav button{padding:0 5px;font-size:13px}dialog{padding:18px}}
 </style>
 </head>
 <body>
@@ -124,7 +138,7 @@ dd{margin:0}
   <button class="side" id="c0" disabled><span>불러오는 중</span></button>
   <button class="side" id="c1" disabled><span>불러오는 중</span></button>
   <div id="card"><b id="cname"></b><p id="cdesc"></p><button id="pickgo" class="main" disabled></button></div>
-  <nav><button data-go="help">조작법</button><button data-go="model">내 모델 넣기</button></nav>
+  <nav><button id="editNick">닉네임 변경</button><button id="showRank">전체 순위</button><button data-go="help">조작법</button><button data-go="model">내 모델 넣기</button></nav>
 </section>
 <section id="title" class="panel">
   <div data-page="help" hidden>
@@ -156,7 +170,17 @@ dd{margin:0}
     <p id="load" role="status"></p>
   </div>
 </section>
-<section id="end" class="panel" hidden><h2 id="eh"></h2><p id="ep"></p><div class="row"><button id="go" class="main"></button><button id="alt"></button></div></section>
+<section id="end" class="panel" hidden><h2 id="eh"></h2><p id="ep"></p><div class="row"><button id="go" class="main"></button><button id="alt"></button><button id="endRank">전체 순위</button></div></section>
+<dialog id="entry" aria-labelledby="welcome"><form id="join">
+<small>✦ 이찌방 땅다먹기 ✦</small>
+<h2 id="welcome"><label for="nick">닉네임을 입력하세요</label></h2>
+<input id="nick" maxlength="10" autocomplete="off" spellcheck="false" placeholder="한글·영문·숫자·_  1~10자" required autofocus>
+<p id="notice" aria-live="polite">닉네임과 최고 점수가 전체 순위에 공개돼요.<br>개인정보는 넣지 마세요.</p>
+<button class="main" id="joinButton">캐릭터 선택하기</button></form></dialog>
+<dialog id="board" aria-labelledby="rankTitle"><small>✦ TOP 10 ✦</small><h2 id="rankTitle">전체 순위</h2>
+<table><thead><tr><th>순위</th><th>닉네임</th><th>단계</th><th>점수</th></tr></thead><tbody id="records"></tbody></table>
+<p id="rankStatus" role="status"></p><p id="personal"></p>
+<div class="row"><button id="refreshRank">새로고침</button><button id="closeRank" class="main" autofocus>닫기</button></div></dialog>
 <div id="drop" hidden>GLB를 여기에 놓으세요</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -624,8 +648,8 @@ async function fetchCast(k){const c=CAST[k],say=t=>$('c'+k).querySelector('span'
 $('glb').onclick=()=>$('file').click();$('turn').onclick=turn;
 const take=async f=>{if(!f||goT||$('load').textContent)return;if(!/\.glb$/i.test(f.name)){toast('GLB 파일만 넣을 수 있어요');return}if(G.state!='title')title(true);page('model');await loadGLB(await f.arrayBuffer())};
 $('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
-addEventListener('dragover',e=>{e.preventDefault();$('drop').hidden=false});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=true});
-addEventListener('drop',e=>{e.preventDefault();$('drop').hidden=true;take(e.dataTransfer.files[0])});
+addEventListener('dragover',e=>{e.preventDefault();if(dialogOpen())return;$('drop').hidden=false});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=true});
+addEventListener('drop',e=>{e.preventDefault();if(dialogOpen())return;$('drop').hidden=true;take(e.dataTransfer.files[0])});
 
 /* 선택 화면 연출: 꽃잎, 착지 충격파 */
 const shock=new T.Mesh(new T.RingGeometry(.9,1,72),new T.MeshBasicMaterial({color:new T.Color('#ff7ab8').multiplyScalar(2.2),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));shock.rotation.x=-Math.PI/2;shock.visible=false;scene.add(shock);let shockT=9;
@@ -816,10 +840,10 @@ function hurt(){
 function win(){G.state='clear';if(model?.ermyu&&G.stage+1<STAGES.length)prepareErmyu(G.stage+1);G.t=0;G.dance=model?.anim?.opening??G.stage%3;const bonus=Math.round(G.time)*20+Math.round((pct()-STAGES[G.stage].goal)*100);G.score+=Math.max(0,bonus);
   const rest=[];for(let f=0;f<S.F;f++)if(!G.own[f])rest.push(f);burst(rest,500,1.6);shell.visible=grid.visible=rails.visible=net.visible=false;wire.count=0;clearActors();
   hero.visible=true;toast(STAGES[G.stage].name+' 클리어!');[0,4,7,12,16].forEach((n,k)=>sfx(hz(72+n),.3,'square',.07,0,k*.09));mode();hud();
-  try{G.best=Math.max(G.score,+localStorage.dancecut_best||0);localStorage.dancecut_best=G.best}catch{G.best=G.score}
+  recordScore()
   const clearedStage=G.stage;
   setTimeout(()=>{if(G.state!='clear'||G.stage!==clearedStage)return;const last=G.stage==STAGES.length-1;panel(last?'모든 스테이지 클리어!':STAGES[G.stage].name+' 클리어!',`점수 ${G.score.toLocaleString()} · 최고 ${G.best.toLocaleString()}`,last?'처음으로':'다음 스테이지','춤 바꾸기')},1800)}
-function over(why){G.state='over';mode();panel(why,`패널 ${need()}개가 남았어요. 점수 ${G.score.toLocaleString()}`,'이 스테이지 다시','처음으로')}
+function over(why){G.state='over';recordScore();mode();panel(why,`패널 ${need()}개가 남았어요. 점수 ${G.score.toLocaleString()}`,'이 스테이지 다시','처음으로')}
 
 /* 화면에서 누른 방향에 가장 가까운 변을 고른다. 같은 키를 누르고 있으면 가던 방향을 이어 굽은 면도 돌아간다 */
 const _w=new V3(),_d=new V3(),_r=new V3(),_u=new V3();
@@ -865,11 +889,122 @@ function moveBug(b,dt){b.t+=dt*(3.2+G.stage)*.068/S.h;
     const P=ppos(_pp);if(Math.random()<.4)o.sort((x,y)=>S.pos[x.to].distanceToSquared(P)-S.pos[y.to].distanceToSquared(P));else o.sort(()=>Math.random()-.5);b.to=o[0].to}
   if(_c.copy(S.pos[b.n]).lerp(S.pos[b.to],b.t).distanceTo(ppos(_pp))<.06&&S.nor[b.n].dot(pnor(_pn))>0)hurt()}
 
+/* Firebase 웹 앱 공개 설정. 쓰기 권한은 database.rules.json에서 제한한다. */
+const firebaseOptions={
+  apiKey:'AIzaSyCZV1KRA0klyAVtUx1KF8TbE7MCype-GNQ',
+  projectId:'startg-e3f11',appId:'1:1035479213837:web:841ac46d86e468d50b3244',
+  databaseURL:'https://startg-e3f11-default-rtdb.asia-southeast1.firebasedatabase.app'
+};
+let nickname='',login,pending=null,queue=Promise.resolve(),rankView=0;
+const dialogOpen=()=>$('entry').open||$('board').open;
+async function authenticate(){
+  const base='https://www.gstatic.com/firebasejs/11.10.0/';
+  const [app,auth]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]);
+  const session=auth.getAuth(app.getApps()[0]||app.initializeApp(firebaseOptions));
+  await session.authStateReady();
+  return session.currentUser||(await auth.signInAnonymously(session)).user
+}
+function player(){
+  return login??=authenticate().catch(err=>{login=null;throw err})
+}
+async function scores(user,list=false,record){
+  const params=new URLSearchParams({auth:await user.getIdToken()});
+  if(list){params.set('orderBy','"score"');params.set('limitToLast','10')}
+  const path=list?'scores':'scores/'+user.uid;
+  const response=await fetch(firebaseOptions.databaseURL+'/'+path+'.json?'+params,{
+    cache:'no-store',signal:AbortSignal.timeout(9000),
+    method:record?'PUT':'GET',body:record?JSON.stringify(record):undefined
+  });
+  if(!response.ok)throw Error('Ranking '+response.status);
+  return response.json()
+}
+// Serialize updates so skipping the clear panel cannot race a later score.
+function syncPersonal(){
+  queue=queue.catch(()=>{}).then(async()=>{
+    const user=await player(),previous=await scores(user),candidate=pending;
+    let best=previous;
+    if(candidate&&candidate.score>(previous?.score||0))best=candidate;
+    if(best&&(best!==previous||previous.name!==nickname)){
+      best=await scores(user,false,{...best,name:nickname})
+    }
+    if(candidate===pending)pending=null;
+    G.best=Math.max(G.best,best?.score||0);
+    return {user,best}
+  });
+  queue.catch(()=>{if(pending)toast('순위 저장 대기 중 · 전체 순위에서 재시도')});
+  return queue
+}
+function recordScore(){
+  if(!nickname||G.score<=0)return;
+  G.best=Math.max(G.best,G.score);
+  if(G.score>(pending?.score||0))pending={score:G.score,stage:G.stage+1};
+  try{localStorage.dancecut_best=G.best}catch{}
+  syncPersonal()
+}
+function askNickname(){
+  if($('nick').value)$('notice').textContent='닉네임과 최고 점수가 공개돼요. 이름을 바꾸면 기존 기록에도 적용돼요.'
+  $('entry').showModal();$('nick').select()
+}
+try{$('nick').value=localStorage.dancecut_nick||'';G.best=Number(localStorage.dancecut_best)||0}catch{}
+$('entry').oncancel=e=>{if(!nickname)e.preventDefault()};
+$('join').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('nick').value.normalize('NFC').trim();
+  if(!/^[가-힣a-zA-Z0-9_]{1,10}$/.test(name)){
+    $('notice').textContent='한글 완성형, 영문, 숫자, _ 만 1~10자로 입력해 주세요.';
+    $('nick').focus();return
+  }
+  nickname=name;
+  try{localStorage.dancecut_nick=name}catch{}
+  $('entry').close();$('c'+cur).focus();drop();syncPersonal()
+};
+$('editNick').onclick=()=>{
+  if(goT)return;
+  $('nick').value=nickname;$('joinButton').textContent='저장하기';
+  $('notice').textContent='기존 최고 기록의 닉네임도 함께 변경돼요.';
+  askNickname()
+};
+async function showRanks(){
+  if(goT)return;
+  const view=++rankView,status=$('rankStatus'),rows=$('records');
+  if(!$('board').open)$('board').showModal();
+  rows.replaceChildren();status.textContent='순위를 불러오는 중…';
+  $('personal').textContent=nickname+' · 이 브라우저 최고 '+G.best.toLocaleString()+'점';
+  const timeout=setTimeout(()=>{if(view===rankView)status.textContent='연결이 늦어지고 있어요. 잠시 후 새로고침해 주세요.'},10000);
+  try{
+    const {user,best}=await syncPersonal();
+    const results=Object.entries(await scores(user,true)||{}).sort((a,b)=>b[1].score-a[1].score);
+    if(view!==rankView)return;
+    status.textContent=results.length?'':'첫 기록에 도전해 보세요!';
+    $('personal').textContent=nickname+' · '+(best?'내 최고 '+best.score.toLocaleString()+'점':'아직 기록이 없어요');
+    let rank=0;
+    results.forEach(([uid,item],i)=>{
+      if(!i||results[i-1][1].score!==item.score)rank=i+1;
+      const row=rows.insertRow();
+      if(user.uid===uid)row.className='mine';
+      for(const value of [rank,item.name,item.stage,item.score.toLocaleString()])row.insertCell().textContent=value
+    })
+  }catch{
+    if(view===rankView)status.textContent='전체 순위 연결 실패 · 새로고침으로 다시 시도해 주세요.'
+  }finally{clearTimeout(timeout)}
+}
+$('showRank').onclick=$('endRank').onclick=$('refreshRank').onclick=showRanks;
+function closeRanks(){
+  rankView++;$('board').close();
+  if(G.state==='title'){
+    document.activeElement?.blur();
+    $('c'+cur).focus()
+  }else $('go').focus()
+}
+$('closeRank').onclick=closeRanks;
+$('board').oncancel=e=>{e.preventDefault();closeRanks()};
+addEventListener('online',()=>{if(nickname&&pending)syncPersonal()});
+askNickname();
 /* ---------- 입력 ---------- */
 let held=[],joy=null,tap=null;
 const KEY={ArrowRight:0,KeyD:0,ArrowLeft:1,KeyA:1,ArrowUp:2,KeyW:2,ArrowDown:3,KeyS:3};
 const wants=()=>joy||(tap?[tap,...held]:held).map(k=>DIRS[KEY[k]]);
-addEventListener('keydown',e=>{
+addEventListener('keydown',e=>{if(dialogOpen()||e.isComposing)return;
   if(e.code in KEY){e.preventDefault();if(!e.repeat)tap=e.code,held=[e.code,...held.filter(k=>k!=e.code)]}
   else if(e.repeat)return;
   else if(e.code=='KeyP'||e.code=='Escape')pause();else if(e.code=='KeyM')$('mute').click()});
@@ -885,7 +1020,7 @@ st.onpointerup=st.onpointercancel=()=>{joy=null;kn.style.transform=''};
 /* ---------- 화면 UI ---------- */
 let toastT;
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1300)}
-function panel(h,p,a,b){$('eh').textContent=h;$('ep').textContent=p;$('go').textContent=a;$('alt').textContent=b;$('end').hidden=false}
+function panel(h,p,a,b){$('endRank').hidden=G.state==='pause';$('eh').textContent=h;$('ep').textContent=p;$('go').textContent=a;$('alt').textContent=b;$('end').hidden=false}
 function mode(){syncMusic();shell.material.opacity=G.state=='title'?.7:1;document.body.classList.toggle('play',G.state=='play'||G.state=='dead');document.body.classList.toggle('clear',G.state=='clear');
   const t=G.state=='title';document.body.classList.toggle('title',t);$('title').hidden=!t||pageNow=='home';$('select').hidden=!t||pageNow!='home';$('hud').hidden=G.state=='title';$('map').hidden=$('pause').hidden=!(G.state=='play'||G.state=='dead')}
 function hud(){const s=STAGES[G.stage];$('sname').textContent=`${G.stage+1}. ${s.name}`;$('left').textContent=G.state=='clear'?0:need();$('score').textContent=G.score.toLocaleString();$('hearts').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<G.lives?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label','목숨 '+G.lives)}
@@ -956,7 +1091,7 @@ const picking=()=>G.state=='title'&&pageNow=='home';
 function view(){const d=picking(),t=G.state=='title';if(t)$('toast').classList.remove('on');key.angle=d?.2:.34;key.penumbra=d?.8:.55;if(!d){key.target.position.set(0,1.3,0);key.position.set(3.2,7.4,5.2);shock.visible=false}doll.root.visible=!d&&!model;
   for(const c of CAST)if(c.model){c.model.holder.visible=d||c.model==model;if(!d)tint(c.model,1)}if(own)own.holder.visible=!d&&own==model;
   if(d){shards.count=0;bits.length=0}else if(t){idle()}if(t)shell.visible=grid.visible=rails.visible=net.visible=!d;if(t)mode()}
-addEventListener('keydown',e=>{
+addEventListener('keydown',e=>{if(dialogOpen()||e.isComposing)return;
   if(G.state==='clear'&&e.code==='Space'){
     e.preventDefault();
     if(!e.repeat)$('go').click();
@@ -997,7 +1132,7 @@ function minimap(){mc.drawImage(mb,0,0);const dot=(p,n,c,r)=>{mc.fillStyle=c;mc.
 let zoom=1;try{zoom=clamp(+localStorage.dancecut_zoom||1,.6,1.6)}catch{}
 const setZoom=z=>{zoom=clamp(z,.6,1.6);try{localStorage.dancecut_zoom=zoom}catch{}};
 addEventListener('wheel',e=>{if(G.state=='play'||G.state=='dead')setZoom(zoom*Math.exp(-e.deltaY*.001))},{passive:true});
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey)return;if(e.key=='='||e.key=='+')setZoom(zoom*1.1);else if(e.key=='-')setZoom(zoom/1.1)});
+addEventListener('keydown',e=>{if(dialogOpen()||e.isComposing)return;if(e.ctrlKey||e.metaKey)return;if(e.key=='='||e.key=='+')setZoom(zoom*1.1);else if(e.key=='-')setZoom(zoom/1.1)});
 $('full').hidden=!document.fullscreenEnabled;$('full').onclick=async()=>{$('full').blur();try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{toast('이 화면에서는 전체 화면을 쓸 수 없어요')}};
 document.addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'창으로':'전체 화면');
 let camA=0,camY=1.6,camD=6,offX=0,offY=0,W=0,Hh=0;const cp=new V3(),look=new V3();
@@ -1055,8 +1190,8 @@ let prev=performance.now();
 let slow=0,seen=0;
 function loop(ms){const raw=ms-prev;if(raw<200){seen++;if(raw>24)slow++;if(seen>=90){if(slow>55&&ren.getPixelRatio()>.75){ren.setPixelRatio(Math.max(.75,ren.getPixelRatio()*.75));size()}seen=slow=0}}const dt=clamp((ms-prev)/1000,0,.05);prev=ms;if(G.state!='pause')update(dt,ms/1000);draw(G.state=='pause'?0:dt,ms/1000);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-(async()=>{await fetchCast(0);await fetchCast(1);$('c'+cur).focus({focusVisible:false});})();
-window.proto={CAST,choose,ren,confirmCast,G,T,doll,dance,turn,take,get model(){return model},get pl(){return pl},get zoom(){return zoom},get S(){return S},get TE(){return TE},get bugs(){return bugs},get foes(){return foes},get fx(){return fx},update,draw,begin,win,pct,hold(d){held=d},set time(t){G.time=t}};
+(async()=>{await fetchCast(0);await fetchCast(1);if(!dialogOpen()&&G.state==='title'&&document.activeElement===document.body)$('c'+cur).focus({focusVisible:false});})();
+if(['localhost','127.0.0.1'].includes(location.hostname))window.proto={CAST,choose,ren,confirmCast,G,T,doll,dance,turn,take,get model(){return model},get pl(){return pl},get zoom(){return zoom},get S(){return S},get TE(){return TE},get bugs(){return bugs},get foes(){return foes},get fx(){return fx},update,draw,begin,win,pct,hold(d){held=d},set time(t){G.time=t}};
 }
 </script>
 </body>

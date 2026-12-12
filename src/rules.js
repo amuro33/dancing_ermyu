@@ -54,10 +54,10 @@ function hurt(){
 function win(){G.state='clear';if(model?.ermyu&&G.stage+1<STAGES.length)prepareErmyu(G.stage+1);G.t=0;G.dance=model?.anim?.opening??G.stage%3;const bonus=Math.round(G.time)*20+Math.round((pct()-STAGES[G.stage].goal)*100);G.score+=Math.max(0,bonus);
   const rest=[];for(let f=0;f<S.F;f++)if(!G.own[f])rest.push(f);burst(rest,500,1.6);shell.visible=grid.visible=rails.visible=net.visible=false;wire.count=0;clearActors();
   hero.visible=true;toast(STAGES[G.stage].name+' 클리어!');[0,4,7,12,16].forEach((n,k)=>sfx(hz(72+n),.3,'square',.07,0,k*.09));mode();hud();
-  try{G.best=Math.max(G.score,+localStorage.dancecut_best||0);localStorage.dancecut_best=G.best}catch{G.best=G.score}
+  recordScore()
   const clearedStage=G.stage;
   setTimeout(()=>{if(G.state!='clear'||G.stage!==clearedStage)return;const last=G.stage==STAGES.length-1;panel(last?'모든 스테이지 클리어!':STAGES[G.stage].name+' 클리어!',`점수 ${G.score.toLocaleString()} · 최고 ${G.best.toLocaleString()}`,last?'처음으로':'다음 스테이지','춤 바꾸기')},1800)}
-function over(why){G.state='over';mode();panel(why,`패널 ${need()}개가 남았어요. 점수 ${G.score.toLocaleString()}`,'이 스테이지 다시','처음으로')}
+function over(why){G.state='over';recordScore();mode();panel(why,`패널 ${need()}개가 남았어요. 점수 ${G.score.toLocaleString()}`,'이 스테이지 다시','처음으로')}
 
 /* 화면에서 누른 방향에 가장 가까운 변을 고른다. 같은 키를 누르고 있으면 가던 방향을 이어 굽은 면도 돌아간다 */
 const _w=new V3(),_d=new V3(),_r=new V3(),_u=new V3();

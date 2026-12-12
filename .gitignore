@@ -34,3 +34,6 @@
 !/tools/opt-rig.mjs
 !/tools/package.json
 !/tools/package-lock.json
+
+!/src/ranking.js
+!/database.rules.json

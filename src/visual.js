@@ -229,8 +229,8 @@ async function fetchCast(k){const c=CAST[k],say=t=>$('c'+k).querySelector('span'
 $('glb').onclick=()=>$('file').click();$('turn').onclick=turn;
 const take=async f=>{if(!f||goT||$('load').textContent)return;if(!/\.glb$/i.test(f.name)){toast('GLB 파일만 넣을 수 있어요');return}if(G.state!='title')title(true);page('model');await loadGLB(await f.arrayBuffer())};
 $('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
-addEventListener('dragover',e=>{e.preventDefault();$('drop').hidden=false});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=true});
-addEventListener('drop',e=>{e.preventDefault();$('drop').hidden=true;take(e.dataTransfer.files[0])});
+addEventListener('dragover',e=>{e.preventDefault();if(dialogOpen())return;$('drop').hidden=false});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=true});
+addEventListener('drop',e=>{e.preventDefault();if(dialogOpen())return;$('drop').hidden=true;take(e.dataTransfer.files[0])});
 
 /* 선택 화면 연출: 꽃잎, 착지 충격파 */
 const shock=new T.Mesh(new T.RingGeometry(.9,1,72),new T.MeshBasicMaterial({color:new T.Color('#ff7ab8').multiplyScalar(2.2),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));shock.rotation.x=-Math.PI/2;shock.visible=false;scene.add(shock);let shockT=9;

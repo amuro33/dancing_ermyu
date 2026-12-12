@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "scores": {
+      ".indexOn": ["score"],
+      ".read": "auth != null && query.orderByChild == 'score' && query.limitToLast == 10",
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['name','score','stage']) && (!data.exists() || newData.child('score').val() > data.child('score').val() || (newData.child('score').val() == data.child('score').val() && newData.child('stage').val() == data.child('stage').val()))",
+        "name": {".validate": "newData.isString() && newData.val().matches(/^[가-힣a-zA-Z0-9_]{1,10}$/)"},
+        "score": {".validate": "newData.isNumber() && newData.val() > 0 && newData.val() % 1 == 0 && newData.val() <= 390000 * newData.parent().child('stage').val()"},
+        "stage": {".validate": "newData.val() == 1 || newData.val() == 2 || newData.val() == 3"},
+        "$other": {".validate": false}
+      }
+    }
+  }
+}
