@@ -43,6 +43,7 @@ node src/build.js
 |---|---|
 | `src/head.html` | 화면 구성과 스타일 |
 | `src/visual.js` | 무대, 조명, 모델, 동작, 스테이지 설정 |
+| `src/sea.js` | 2스테이지 바다 배경과 조명 |
 | `src/surface.js` | 기둥 놀이판 |
 | `src/rules.js` | 땅따먹기 규칙, 적, 아이템 |
 | `src/ui.js` | 입력, 메뉴, 카메라 |

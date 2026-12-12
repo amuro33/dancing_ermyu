@@ -30,18 +30,20 @@ const stageG=new T.Group();scene.add(stageG);
   cyl(1.75,.16,marble,-.08);cyl(1.79,.05,brass,-.1);cyl(2.5,.16,marble,-.24);cyl(2.54,.05,brass,-.27);
   const f=mesh(new T.CircleGeometry(17,64),std('#1b0a0d',.5,0,{envMapIntensity:.08}),stageG,0,-.33);f.rotation.x=-Math.PI/2;f.receiveShadow=true}
 const strip=mesh(new T.TorusGeometry(1.8,.014,8,128),glow('#ff2744',3),stageG,0,-.015);strip.rotation.x=Math.PI/2;strip.castShadow=false;
+const houseLights=new T.Group();scene.add(houseLights);
 let curtain;
 { // 주름 커튼과 바닥 조명
   const g=new T.CylinderGeometry(15,15,14,900,1,true),p=g.attributes.position;
   for(let k=0;k<p.count;k++){const a=Math.atan2(p.getX(k),p.getZ(k)),r=15+.35*Math.sin(a*70)+.14*Math.sin(a*163+1);p.setX(k,Math.sin(a)*r);p.setZ(k,Math.cos(a)*r)}
   g.computeVertexNormals();curtain=mesh(g,std('#7a0c1c',.85,0,{side:T.BackSide,envMapIntensity:.25}),scene,0,6.4);curtain.castShadow=false;
-  for(let k=0;k<8;k++){const a=(k+.5)/8*TAU,l=new T.PointLight('#ff7a48',26,9,1.8);l.position.set(Math.sin(a)*12.8,.2,Math.cos(a)*12.8);scene.add(l)}}
+  for(let k=0;k<8;k++){const a=(k+.5)/8*TAU,l=new T.PointLight('#ff7a48',26,9,1.8);l.position.set(Math.sin(a)*12.8,.2,Math.cos(a)*12.8);houseLights.add(l)}}
 const key=new T.SpotLight('#ffe2bd',150,18,.34,.55,1.9);key.position.set(3.2,7.4,5.2);key.target.position.set(0,1.3,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0004;key.shadow.normalBias=.02;scene.add(key,key.target);
 const rims=[-1,1].map(s=>{const l=new T.SpotLight('#ff2744',170,18,.4,.7,1.9);l.position.set(4.6*s,5.2,-5);l.target.position.set(0,1.5,0);scene.add(l,l.target);return l});
 const fill=new T.PointLight('#ffe9d8',9,12,1.6);scene.add(fill);
 const beams=[];{const c=document.createElement('canvas');c.width=4;c.height=128;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,128);q.addColorStop(0,'#777');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,4,128);const t=new T.CanvasTexture(c);
   for(let k=0;k<5;k++){const geo=new T.ConeGeometry(1.1,9,40,1,true);geo.translate(0,-4.5,0);const m=new T.Mesh(geo,new T.MeshBasicMaterial({map:t,color:'#ff9a5c',transparent:true,opacity:.1,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));
     const a=k/5*TAU+.6;m.position.set(Math.sin(a)*5.5,9,Math.cos(a)*5.5);scene.add(m);beams.push(m)}}
+//@sea
 const comp=new EffectComposer(ren,new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType,samples:4}));comp.addPass(new RenderPass(scene,cam));comp.addPass(new UnrealBloomPass(new T.Vector2(2,2),.35,.5,1));comp.addPass(new OutputPass());
 
 /* ---------- 기준 뼈대: 춤 동작은 여기서 계산해 모델 뼈에 옮긴다 ---------- */

@@ -13,6 +13,7 @@
 /src/*
 !/src/head.html
 !/src/visual.js
+!/src/sea.js
 !/src/surface.js
 !/src/sound.js
 !/src/rules.js

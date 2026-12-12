@@ -20,6 +20,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .main:hover{background:#cf1a38}
 .main:disabled{opacity:.75;cursor:default}
 #hud{position:fixed;inset:14px 22px auto;display:flex;justify-content:space-between;align-items:start;pointer-events:none;text-shadow:0 2px 8px #000,0 0 2px #000}
+.ocean #hud{text-shadow:0 1px 3px #002342,0 0 6px #001f39}
+.ocean #hud>div{background:linear-gradient(#06294bbd,#06294b70);padding:10px 14px;border-radius:8px}
+.ocean #tools{top:140px}
+.ocean #tools button{background:#063357e6;border-color:#b7f7ff99}
+.ocean #hearts i{background:#ffe293}
+.ocean #hearts i.x{background:transparent;border-color:#ffe293}
 #hud>div{display:flex;flex-direction:column}
 #hud b{font:italic 600 56px/1 "IBM Plex Sans KR",sans-serif;color:#ffd873;font-variant-numeric:tabular-nums}
 #hud span{font-size:15px;border-top:2px solid var(--gold);padding-top:3px;margin:4px 0 12px;min-width:104px}
@@ -79,7 +85,7 @@ dd{margin:0}
 @media(pointer:coarse){.play #stick{display:block}#map{width:148px;height:96px}}
 @media(max-width:700px),(max-aspect-ratio:1/1){
  #full{display:none}#hud b{font-size:44px}#hud .r b{font-size:30px}#tools{flex-direction:column;top:16px}
- .play #tools,.clear #tools{top:112px}
+ .play #tools,.clear #tools{top:112px}.ocean #tools{top:134px}.ocean #hud>div{padding:8px}
  #title{top:auto;bottom:0;left:0;width:100%;transform:none;padding:72px 20px 22px;background:linear-gradient(#14050800,#140508e6 110px)}
  #title h2{font-size:27px;margin-bottom:10px}.title #tools{top:auto;bottom:auto;top:12px;right:12px}#select h1{left:20px;top:18px;font-size:26px}#select nav button{font-size:14px;padding:0 8px}.row{margin-top:12px}
  dl{margin-top:12px;gap:2px 12px}.panel p{margin-bottom:12px}
