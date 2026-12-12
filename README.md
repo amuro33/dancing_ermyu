@@ -12,6 +12,8 @@ node src/serve.js
 
 브라우저에서 http://localhost:5179 를 엽니다. three.js를 CDN에서 불러오므로 인터넷 연결이 필요합니다.
 
+게임 중에는 [수박게임 브금 1시간](https://www.youtube.com/watch?v=QSWUAGAQQ5A)을 YouTube 플레이어로 재생합니다. 자동 재생이 차단되면 왼쪽 영상에서 재생하세요. 영상이 재생되지 않거나 플레이어를 놓을 공간이 부족하면 기본 반주가 나옵니다.
+
 ## 조작
 
 | 키 | 동작 |
@@ -46,7 +48,8 @@ node src/build.js
 
 | 파일 | 캐릭터 |
 |---|---|
-| `models/elf-web.glb` | 에르뮤 (고정 포즈) |
+| `models/elf-web.glb` | 에르뮤 (캐릭터 및 스테이지 선택 화면) |
+| `models/ermyu-web.glb` | 에르뮤 (플레이 및 클리어 화면, 리깅, 기쁨 점프, 걷기, 달리기) |
 | `models/punk-web.glb` | 움찡 (리깅, 춤 포함) |
 
 새 모델은 `tools/`에서 `npm install` 후 용량을 줄여 넣습니다.

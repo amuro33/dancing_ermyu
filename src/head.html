@@ -86,10 +86,18 @@ dd{margin:0}
  dl{margin-top:12px;gap:2px 12px}.panel p{margin-bottom:12px}
 }
 @media(max-height:620px) and (min-aspect-ratio:1/1){#title h2{font-size:28px;margin-bottom:10px}#stages i{height:28px}.row{margin-top:12px}#title h3{margin:10px 0 6px}}
+#music{position:fixed;left:18px;bottom:18px;width:240px;height:200px;border:0;outline:1px solid #d8ad6299}
+@media(max-width:1020px),(pointer:coarse){
+ #music{left:6px;bottom:6px;width:200px}
+ .clear #music{top:6px;bottom:auto}
+ .play:has(#music:not([hidden])) #stick{bottom:216px}
+ .play:has(#music:not([hidden])) #map{right:6px;bottom:6px;width:min(148px,calc(100vw - 222px));height:auto}
+}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="게임 화면"></canvas>
+<div id="music" hidden><div id="player"></div></div>
 <div id="hud" hidden>
   <div><b id="time"></b><span>시간</span><b id="left"></b><span>남은 패널</span></div>
   <div class="r"><b id="score"></b><span id="sname"></span><div id="hearts"></div></div>

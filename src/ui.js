@@ -9,7 +9,7 @@ addEventListener('keydown',e=>{
   else if(e.code=='KeyP'||e.code=='Escape')pause();else if(e.code=='KeyM')$('mute').click()});
 addEventListener('keyup',e=>{held=held.filter(k=>k!=e.code);if(e.code=='Space')cutHeld=false});
 const drop=()=>{held=[];tap=null;cutHeld=false;joy=null;$('cut').classList.remove('on')};
-addEventListener('blur',()=>{drop();if(G.state=='play')pause()});
+addEventListener('blur',()=>{drop();if(G.state=='play'&&document.activeElement!=$('player'))pause()});
 $('cut').onpointerdown=e=>{e.preventDefault();$('cut').setPointerCapture(e.pointerId);cutHeld=true;$('cut').classList.add('on')};
 $('cut').onpointerup=$('cut').onpointercancel=()=>{cutHeld=false;$('cut').classList.remove('on')};
 const st=$('stick'),kn=st.firstElementChild;
@@ -22,7 +22,7 @@ st.onpointerup=st.onpointercancel=()=>{joy=null;kn.style.transform=''};
 let toastT;
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1300)}
 function panel(h,p,a,b){$('eh').textContent=h;$('ep').textContent=p;$('go').textContent=a;$('alt').textContent=b;$('end').hidden=false}
-function mode(){document.body.classList.toggle('play',G.state=='play'||G.state=='dead');document.body.classList.toggle('clear',G.state=='clear');
+function mode(){syncMusic();document.body.classList.toggle('play',G.state=='play'||G.state=='dead');document.body.classList.toggle('clear',G.state=='clear');
   const t=G.state=='title';document.body.classList.toggle('title',t);$('title').hidden=!t||pageNow=='home';$('select').hidden=!t||pageNow!='home';$('hud').hidden=G.state=='title';$('map').hidden=$('pause').hidden=!(G.state=='play'||G.state=='dead')}
 function hud(){const s=STAGES[G.stage];$('sname').textContent=`${G.stage+1}. ${s.name}`;$('left').textContent=G.state=='clear'?0:need();$('score').textContent=G.score.toLocaleString();$('hearts').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<G.lives?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label','목숨 '+G.lives)}
 function begin(stage,fresh){if(fresh)G.score=0;G.lives=5;reset(stage);G.state='play';view();$('end').hidden=true;drop();mode();hud();mapBase();camA=0;document.activeElement?.blur();G.ready=1.3;toast('READY')}
@@ -39,7 +39,7 @@ function card(){const c=CAST[cur];$('cname').textContent=c.name;$('cdesc').textC
 function act(k){const c=CAST[k];c.a=0;c.hit=false;if(c.model?.anim)play(c.model,c.model.anim.act,.2,true);if(k==0)[0,4,7,12].forEach((n,i)=>sfx(hz(76+n),.3,'sine',.07,0,i*.09))}
 function choose(k,again){if(goT)return;const ch=cur!=k;cur=k;for(const i of [0,1])$('c'+i).classList.toggle('on',i==k);card();if((ch||again)&&CAST[k].model&&!(CAST[k].a<ACTS[k].len*.6&&!ch))act(k)}
 function audio(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}
-function confirmCast(k){if(goT)return;const c=CAST[k];if(!c.model){if(c.fail)fetchCast(k);return}audio();choose(k);
+function confirmCast(k){if(goT)return;const c=CAST[k];if(!c.model){if(c.fail)fetchCast(k);return}audio();choose(k);if(k===0)prepareErmyu();
   [0,7,12].forEach((n,i)=>sfx(hz(60+n),.35,'sawtooth',.06,0,i*.05));$('select').classList.add('go');goT=setTimeout(()=>{goT=0;$('select').classList.remove('go');if(G.state!='title')return;pageNow='pick';useModel(c.model);page('pick');$('start').focus()},calm?150:800)}
 for(const k of [0,1]){const b=$('c'+k);b.onfocus=()=>{if(b.matches(':focus-visible'))choose(k)};b.onclick=()=>{audio();if(CAST[k].fail){choose(k);fetchCast(k)}else choose(k,true)};b.ondblclick=()=>confirmCast(k)}
 $('pickgo').onclick=()=>confirmCast(cur);
@@ -53,13 +53,24 @@ addEventListener('keydown',e=>{if(G.state!='title')return;if(picking()&&e.key=='
 // 패널이 물결처럼 떼어졌다 다시 덮인다
 function wave(t,first){const thr=calm?.62:.56+.34*Math.sin(t*.45),gone=[];let ch=first;S.pc.forEach((c,p)=>{const o=c.y<.2||c.y>topY*FACE()||c.y/topY+c.x*.22>thr?1:0;if(o!=G.own[S.pf[p][0]]){ch=true;for(const f of S.pf[p])G.own[f]=o;if(o)gone.push(...S.pf[p])}});
   if(ch){sync();if(!first&&gone.length)burst(gone,14,.6)}}
-function title(keep){G.state='title';reset(sel);clearActors();hero.visible=false;$('end').hidden=true;G.own.fill(0);wave(waveT,true);
+function title(keep){G.state='title';if(gameErmyu&&model===gameErmyu)setModel(CAST[0].model);reset(sel);clearActors();hero.visible=false;$('end').hidden=true;G.own.fill(0);wave(waveT,true);
   if(!keep)pageNow='home';page(pageNow)}
 function pause(){if(G.state=='play'){G.state='pause';panel('일시정지','잠깐 쉬어가요.','계속하기','처음으로');mode()}else if(G.state=='pause'){G.state='play';$('end').hidden=true;drop();mode();document.activeElement?.blur()}}
-$('start').onclick=()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();begin(sel,true)};
+$('start').onclick=async()=>{
+  audio();
+  if(model&&model===CAST[0].model){
+    const start=$('start');start.disabled=true;start.textContent='에르뮤 준비 중';
+    const m=await prepareErmyu();
+    start.disabled=false;start.textContent='공략 시작';
+    if(pageNow!='pick'||G.state!='title'||model!==CAST[0].model)return;
+    if(!m){toast('에르뮤를 불러오지 못했어요. 다시 시도하세요');return}
+    setModel(m)
+  }
+  begin(sel,true)
+};
 $('go').onclick=()=>{if(G.state=='pause')pause();else if(G.state=='over')begin(G.stage,true);else if(G.stage<STAGES.length-1){sel=G.stage+1;begin(sel)}else{title()}};
 $('alt').onclick=()=>{if(G.state=='clear'){G.dance=(G.dance+1)%danceCount();G.t=2}else{title()}};
-$('pause').onclick=pause;$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'소리 켜기':'소리 끄기'};
+$('pause').onclick=pause;$('mute').onclick=()=>{mute=!mute;syncMusic();$('mute').textContent=mute?'소리 켜기':'소리 끄기'};
 
 const mc=$('map').getContext('2d'),mb=document.createElement('canvas');mb.width=400;mb.height=260;
 const mx=(p,front)=>front?100+p.x*78:300-p.x*78,my=p=>250-p.y*78; // 왼쪽은 앞모습, 오른쪽은 뒷모습
@@ -103,7 +114,7 @@ function draw(dt,now){
   wire.count=0;if(G.trail.length&&G.state!='clear'){const t=G.trail;for(let k=1;k<t.length;k++)bar(wire,S.pos[t[k-1]],S.nor[t[k-1]],S.pos[t[k]],S.nor[t[k]],.016,.014);bar(wire,S.pos[t.at(-1)],S.nor[t.at(-1)],hp,hn,.016,.014)}wire.instanceMatrix.needsUpdate=true;
   for(let k=bits.length;k--;){const b=bits[k];b.t-=dt;b.v.y-=(b.g??6)*dt;b.p.addScaledVector(b.v,dt);b.r.x+=b.w*dt;if(b.t<=0)bits.splice(k,1)}
   shards.count=bits.length;bits.forEach((b,k)=>{M.compose(b.p,_q.setFromEuler(b.r),_s.setScalar(Math.min(1,b.t*3)));shards.setMatrixAt(k,M);shards.setColorAt(k,tmpC.set(b.c))});shards.instanceMatrix.needsUpdate=true;if(shards.instanceColor)shards.instanceColor.needsUpdate=true;
-  for(const m of [CAST[0].model,CAST[1].model,own])if(m?.anim&&m.holder.visible)tick(m,dt,now);
+  for(const m of [CAST[0].model,CAST[1].model,gameErmyu,own])if(m?.anim&&m.holder.visible)tick(m,dt,now);
   // 카메라
   const tall=cam.aspect<1,wide=cam.aspect>1.15;let ta,ty,td,ly,ox=0,oy=0,lx=0,lz=0;
   if(picking()){const d=cur?1:-1,q=1-Math.exp(-dt*6);ta=d*.16+(calm?0:Math.sin(now*.25)*.05);ly=goT?2.2:1.62;ty=goT?2.2:1.85;lx=d*(goT?tall?.32:.95:tall?.02:.18);lz=goT?.5:0;td=goT?(tall?4.6:2.9):tall?Math.max(7.4,2.5/cam.aspect/.6887):Math.max(7.1,5.4/cam.aspect/.6887);oy=goT?0:tall?.13:.12;

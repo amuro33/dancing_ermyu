@@ -19,6 +19,7 @@
 !/src/t.js
 /models/*
 !/models/elf-web.glb
+!/models/ermyu-web.glb
 !/models/punk-web.glb
 /tools/*
 !/tools/optimize.mjs

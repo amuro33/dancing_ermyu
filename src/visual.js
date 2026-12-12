@@ -99,9 +99,16 @@ function retarget(){doll.root.updateMatrixWorld(true);const m=model.map;
     if(k=='hips'){const t=model.hip0.clone();t.x+=doll.hips.position.x;t.y+=(doll.hips.position.y-1.56)*model.legK+doll.root.position.y;b.parent.worldToLocal(t);b.position.copy(t)}
     b.updateMatrixWorld(true)}}
 /* GLB에 들어 있는 동작: 이름으로 역할을 나눈다 (대기, 선택 액션, 반응, 춤) */
-function roles(m){const f=q=>m.clips.filter(c=>q.test(c.name)),w=f(/wave|greet|hello/i),d=f(/danc|tightrope/i);let i=f(/idle|stand/i)[0];if(!i&&!w.length)return;
-  if(!i){i=T.AnimationUtils.subclip(w.at(-1),'idle',0,2,30);i.duration=1} // 대기 동작이 없으면 손 흔들기의 첫 자세로 선다
-  m.anim={idle:i,act:w[1]||w[0]||d[0]||i,react:w.find(c=>c.duration>1)||i,dances:d.length?[...d,...w.slice(1,2)]:w.length?w:[i]};
+function roles(m,ermyu){const f=q=>m.clips.filter(c=>q.test(c.name)),w=f(/wave|greet|hello/i),d=f(/danc|tightrope/i);let i=f(/idle|stand/i)[0];const jump=f(/^Happy_jump_f$/i)[0],walk=f(/^Walking$/i)[0],run=f(/^Running$/i)[0];
+  if(ermyu&&jump&&walk&&run){
+    // 인게임 에르뮤는 점프 직전의 선 자세로 대기한다.
+    const idle=T.AnimationUtils.subclip(jump,'idle',0,1,30);idle.duration=1;
+    m.anim={idle,react:walk,dances:[jump,walk,run],opening:0};
+  }else{
+    if(!i&&!w.length)return;
+    if(!i){i=T.AnimationUtils.subclip(w.at(-1),'idle',0,2,30);i.duration=1} // 대기 동작이 없으면 손 흔들기의 첫 자세로 선다
+    m.anim={idle:i,act:w[1]||w[0]||d[0]||i,react:w.find(c=>c.duration>1)||i,dances:d.length?[...d,...w.slice(1,2)]:w.length?w:[i]};
+  }
   m.alive=[];m.holder.traverse(o=>{if(o.isBone&&/(Spine1|Head)$/.test(o.name))m.alive.push({o,q:new T.Quaternion(),head:/Head$/.test(o.name)})})}
 function play(m,clip,fade=.25,once=false){if(m.cur==clip&&!once)return;const a=m.mixer.clipAction(clip),b=m.act;a.reset().setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity);a.clampWhenFinished=true;a.setEffectiveWeight(1).play();if(b&&b!=a){if(fade)a.crossFadeFrom(b,fade,false);else b.stop()}m.act=a;m.cur=clip;m.once=once}
 const _e=new T.Euler(),_aq=new T.Quaternion();
@@ -139,7 +146,7 @@ function autorig(norm,half){
 
 // 양팔을 옆으로 뻗은 자세인지: 팔 끝이 양쪽 다 어깨 높이에 있어야 한다
 function tpose(p,b,s,half){const cx=(b.min.x+b.max.x)/2,r=[[1e9,-1e9],[1e9,-1e9]];for(let k=0;k<p.length;k+=3){const x=(p[k]-cx)*s,y=(p[k+1]-b.min.y)*s;if(Math.abs(x)>half*.85){const q=r[x>0?0:1];q[0]=Math.min(q[0],y);q[1]=Math.max(q[1],y)}}return half>.9&&r.every(q=>q[0]>1.9&&q[1]<2.65)}
-async function parse(buf){
+async function parse(buf,ermyu=false){
     const bm=window.createImageBitmap;window.createImageBitmap=undefined; // blob fetch가 막힌 환경에서도 텍스처를 읽게
     let g;try{g=await new GLTFLoader().parseAsync(buf,'')}finally{window.createImageBitmap=bm}
     const holder=new T.Group();let norm=new T.Group(),skinned=false,n=0;holder.add(norm);norm.add(g.scene);
@@ -152,9 +159,20 @@ async function parse(buf){
     holder.traverse(o=>{if(o.isLight||o.isCamera)o.visible=false;if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;for(const m of [o.material].flat()){m.envMapIntensity=.7;if(m.map)m.map.anisotropy=8}}});
     const m={holder,norm,auto,spread:auto?.6:.45,clips:g.animations.filter(a=>a.duration>.2),rest:[],base:norm.position.clone(),turn:0,mats:[]};
     holder.traverse(o=>{if(o!=holder)m.rest.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);if(o.isMesh)for(const a of [o.material].flat())if(a.color&&!m.mats.some(q=>q[0]==a))m.mats.push([a,a.color.clone()])});
-    m.mixer=new T.AnimationMixer(g.scene);roles(m);if(m.anim)stand(m);holder.visible=false;scene.add(holder);return m}
+    m.mixer=new T.AnimationMixer(g.scene);roles(m,ermyu);if(m.anim)stand(m);holder.visible=false;scene.add(holder);return m}
 const tint=(m,k)=>{for(const [a,c] of m.mats)a.color.copy(c).multiplyScalar(k*(m.lum||1))};
-function useModel(m){if(model&&model!=m)model.holder.visible=false;model=m;tint(m,1);m.holder.visible=true;if(!m.map)bind();refit()}
+function setModel(m){if(model&&model!=m)model.holder.visible=false;model=m;tint(m,1);m.holder.visible=true;if(!m.map)bind();idle();fitShell()}
+function useModel(m){setModel(m);title(true)}
+// 선택 화면의 고정 포즈와 인게임 리깅 모델은 별도로 보관한다.
+let gameErmyu,ermyuLoad;
+function prepareErmyu(){
+  return ermyuLoad??=fetch('models/ermyu-web.glb').then(async r=>{
+    if(!r.ok)throw Error(r.status);
+    const m=await parse(await r.arrayBuffer(),true);
+    gameErmyu=Object.assign(m,{name:CAST[0].name,face:CAST[0].face});
+    return gameErmyu
+  }).catch(e=>{console.error(e);ermyuLoad=null;return null})
+}
 let own=null; // 직접 넣은 모델
 async function loadGLB(buf){const b=$('start'),say=t=>{b.disabled=!!t;$('load').textContent=t};say('모델 준비 중');await new Promise(r=>setTimeout(r,30));
   try{const m=await parse(buf);if(own){scene.remove(own.holder);own.shell?.S.geo.dispose();own.holder.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const a of [o.material].flat()){for(const k in a)if(a[k]&&a[k].isTexture)a[k].dispose();a.dispose()}}})}own=m;m.name='내 모델';useModel(m)}
