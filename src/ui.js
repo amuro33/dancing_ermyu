@@ -48,7 +48,14 @@ const picking=()=>G.state=='title'&&pageNow=='home';
 function view(){const d=picking(),t=G.state=='title';if(t)$('toast').classList.remove('on');key.angle=d?.2:.34;key.penumbra=d?.8:.55;if(!d){key.target.position.set(0,1.3,0);key.position.set(3.2,7.4,5.2);shock.visible=false}doll.root.visible=!d&&!model;
   for(const c of CAST)if(c.model){c.model.holder.visible=d||c.model==model;if(!d)tint(c.model,1)}if(own)own.holder.visible=!d&&own==model;
   if(d){shards.count=0;bits.length=0}else if(t){idle()}if(t)shell.visible=grid.visible=rails.visible=net.visible=!d;if(t)mode()}
-addEventListener('keydown',e=>{if(G.state!='title')return;if(picking()&&e.key=='Enter'&&(e.target==document.body||e.target.classList.contains('side'))){e.preventDefault();confirmCast(cur);return}if(e.key=='Escape'){page('home');$('c'+cur).focus();return}if(picking()&&(KEY[e.code]===0||KEY[e.code]===1)){const k=KEY[e.code]?0:1;$('c'+k).focus();choose(k);return}const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;
+addEventListener('keydown',e=>{if(G.state!='title')return;
+  if(e.key=='Enter'||e.code=='Space'){
+    if(e.repeat){e.preventDefault();return}
+    if(picking()&&(e.target==document.body||e.target.matches('.side,#pickgo'))){
+      e.preventDefault();confirmCast(cur);return
+    }
+  }
+  if(e.key=='Escape'){page('home');$('c'+cur).focus();return}if(picking()&&(KEY[e.code]===0||KEY[e.code]===1)){const k=KEY[e.code]?0:1;$('c'+k).focus();choose(k);return}const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;
   const l=[...document.querySelectorAll('#title button:not(:disabled),#select button:not(:disabled)')].filter(b=>b.offsetParent),i=l.indexOf(document.activeElement);l[i<0?(d>0?0:l.length-1):mod(i+d,l.length)]?.focus()});
 // 패널이 물결처럼 떼어졌다 다시 덮인다
 function wave(t,first){const thr=calm?.62:.56+.34*Math.sin(t*.45),gone=[];let ch=first;S.pc.forEach((c,p)=>{const o=c.y<.2||c.y>topY*FACE()||c.y/topY+c.x*.22>thr?1:0;if(o!=G.own[S.pf[p][0]]){ch=true;for(const f of S.pf[p])G.own[f]=o;if(o)gone.push(...S.pf[p])}});

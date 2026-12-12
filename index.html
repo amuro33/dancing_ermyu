@@ -117,7 +117,7 @@ dd{margin:0}
   <div data-page="help" hidden>
     <h2>조작법</h2>
     <p>선으로 둘러싼 칸의 가림막이 사라집니다. 보스가 없는 쪽이 내 땅이 되고, 선을 긋는 동안 적에게 닿으면 목숨을 잃습니다.</p>
-    <dl id="keys"><dt>방향키</dt><dd>이동 (WASD도 가능)</dd><dt>스페이스</dt><dd>누른 채 이동하면 선 긋기 시작</dd><dt>되돌아가기</dt><dd>긋던 선을 거꾸로 밟으면 취소</dd><dt>마우스 휠</dt><dd>확대와 축소 (+, - 키도 가능)</dd><dt>P</dt><dd>일시정지</dd></dl>
+    <dl id="keys"><dt>← / → 또는 A / D</dt><dd>캐릭터 선택</dd><dt>Space / Enter</dt><dd>캐릭터 확정</dd><dt>방향키</dt><dd>이동 (WASD도 가능)</dd><dt>스페이스</dt><dd>누른 채 이동하면 선 긋기 시작</dd><dt>되돌아가기</dt><dd>긋던 선을 거꾸로 밟으면 취소</dd><dt>마우스 휠</dt><dd>확대와 축소 (+, - 키도 가능)</dd><dt>P</dt><dd>일시정지</dd></dl>
     <div class="row"><button data-go="home">뒤로</button></div>
   </div>
   <div data-page="model" hidden>
@@ -580,7 +580,14 @@ const picking=()=>G.state=='title'&&pageNow=='home';
 function view(){const d=picking(),t=G.state=='title';if(t)$('toast').classList.remove('on');key.angle=d?.2:.34;key.penumbra=d?.8:.55;if(!d){key.target.position.set(0,1.3,0);key.position.set(3.2,7.4,5.2);shock.visible=false}doll.root.visible=!d&&!model;
   for(const c of CAST)if(c.model){c.model.holder.visible=d||c.model==model;if(!d)tint(c.model,1)}if(own)own.holder.visible=!d&&own==model;
   if(d){shards.count=0;bits.length=0}else if(t){idle()}if(t)shell.visible=grid.visible=rails.visible=net.visible=!d;if(t)mode()}
-addEventListener('keydown',e=>{if(G.state!='title')return;if(picking()&&e.key=='Enter'&&(e.target==document.body||e.target.classList.contains('side'))){e.preventDefault();confirmCast(cur);return}if(e.key=='Escape'){page('home');$('c'+cur).focus();return}if(picking()&&(KEY[e.code]===0||KEY[e.code]===1)){const k=KEY[e.code]?0:1;$('c'+k).focus();choose(k);return}const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;
+addEventListener('keydown',e=>{if(G.state!='title')return;
+  if(e.key=='Enter'||e.code=='Space'){
+    if(e.repeat){e.preventDefault();return}
+    if(picking()&&(e.target==document.body||e.target.matches('.side,#pickgo'))){
+      e.preventDefault();confirmCast(cur);return
+    }
+  }
+  if(e.key=='Escape'){page('home');$('c'+cur).focus();return}if(picking()&&(KEY[e.code]===0||KEY[e.code]===1)){const k=KEY[e.code]?0:1;$('c'+k).focus();choose(k);return}const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;
   const l=[...document.querySelectorAll('#title button:not(:disabled),#select button:not(:disabled)')].filter(b=>b.offsetParent),i=l.indexOf(document.activeElement);l[i<0?(d>0?0:l.length-1):mod(i+d,l.length)]?.focus()});
 // 패널이 물결처럼 떼어졌다 다시 덮인다
 function wave(t,first){const thr=calm?.62:.56+.34*Math.sin(t*.45),gone=[];let ch=first;S.pc.forEach((c,p)=>{const o=c.y<.2||c.y>topY*FACE()||c.y/topY+c.x*.22>thr?1:0;if(o!=G.own[S.pf[p][0]]){ch=true;for(const f of S.pf[p])G.own[f]=o;if(o)gone.push(...S.pf[p])}});
