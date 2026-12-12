@@ -4,7 +4,7 @@ const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 let pl={n:0,to:0,e:0,t:0,mv:false,inv:0,last:0,prev:-1,code:null,mom:new V3()},foes=[],bugs=[],items=[],fx={},TE=new Set(),start0=0;
 const ppos=o=>o.copy(S.pos[pl.n]).lerp(S.pos[pl.mv?pl.to:pl.n],pl.t),pnor=o=>unitv(o.copy(S.nor[pl.n]).lerp(S.nor[pl.mv?pl.to:pl.n],pl.t));
 
-function paint(){const s=STAGES[G.stage];setScenery(G.stage===1);S.col=S.pf.map((_,p)=>new T.Color(s.base).offsetHSL(0,0,(hash(p,3)-.5)*.04));for(const o of items)S.col[S.pan[o.f]].set(s.item);
+function paint(){const s=STAGES[G.stage];setScenery(G.stage);S.col=S.pf.map((_,p)=>new T.Color(s.base).offsetHSL(0,0,(hash(p,3)-.5)*.04));for(const o of items)S.col[S.pan[o.f]].set(s.item);
   grid.material.color.set(s.line);key.color.set(s.light);for(const l of rims)l.color.set(s.rim);for(const b of beams)b.material.color.set(s.light);strip.material.color.set(s.rim).multiplyScalar(3)}
 function sync(){
   const a=S.geo.attributes.color;for(let f=0;f<S.F;f++){const c=S.col[S.pan[f]],o=G.own[f]?0:1;for(let k=0;k<6;k++)a.setXYZW(f*6+k,c.r,c.g,c.b,o)}a.needsUpdate=true;
@@ -51,7 +51,7 @@ function hurt(){
   if(G.state!='play'||pl.inv>0)return;
   if(fx.shield){fx.shield=false;pl.inv=1.5;toast('방어막이 막았다!');sfx(300,.3,'sine',.2,900);return}
   G.lives--;G.state='dead';G.t=0;sfx(420,.5,'sawtooth',.12,60);G.trail=[];TE.clear();hud()}
-function win(){G.state='clear';if(model?.ermyu&&G.stage===0)prepareErmyu(1);G.t=0;G.dance=model?.anim?.opening??G.stage%3;const bonus=Math.round(G.time)*20+Math.round((pct()-STAGES[G.stage].goal)*100);G.score+=Math.max(0,bonus);
+function win(){G.state='clear';if(model?.ermyu&&G.stage+1<STAGES.length)prepareErmyu(G.stage+1);G.t=0;G.dance=model?.anim?.opening??G.stage%3;const bonus=Math.round(G.time)*20+Math.round((pct()-STAGES[G.stage].goal)*100);G.score+=Math.max(0,bonus);
   const rest=[];for(let f=0;f<S.F;f++)if(!G.own[f])rest.push(f);burst(rest,500,1.6);shell.visible=grid.visible=rails.visible=net.visible=false;wire.count=0;clearActors();
   hero.visible=true;toast(STAGES[G.stage].name+' 클리어!');[0,4,7,12,16].forEach((n,k)=>sfx(hz(72+n),.3,'square',.07,0,k*.09));mode();hud();
   try{G.best=Math.max(G.score,+localStorage.dancecut_best||0);localStorage.dancecut_best=G.best}catch{G.best=G.score}

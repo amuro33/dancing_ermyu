@@ -134,7 +134,7 @@ function draw(dt,now){
   wire.count=0;if(G.trail.length&&G.state!='clear'){const t=G.trail;for(let k=1;k<t.length;k++)bar(wire,S.pos[t[k-1]],S.nor[t[k-1]],S.pos[t[k]],S.nor[t[k]],.016,.014);bar(wire,S.pos[t.at(-1)],S.nor[t.at(-1)],hp,hn,.016,.014)}wire.instanceMatrix.needsUpdate=true;
   for(let k=bits.length;k--;){const b=bits[k];b.t-=dt;b.v.y-=(b.g??6)*dt;b.p.addScaledVector(b.v,dt);b.r.x+=b.w*dt;if(b.t<=0)bits.splice(k,1)}
   shards.count=bits.length;bits.forEach((b,k)=>{M.compose(b.p,_q.setFromEuler(b.r),_s.setScalar(Math.min(1,b.t*3)));shards.setMatrixAt(k,M);shards.setColorAt(k,tmpC.set(b.c))});shards.instanceMatrix.needsUpdate=true;if(shards.instanceColor)shards.instanceColor.needsUpdate=true;
-  for(const m of [CAST[0].model,CAST[1].model,ermyuBase.model,ermyuAzure.model,own])if(m?.anim&&m.holder.visible)tick(m,dt,now);
+  for(const m of [CAST[0].model,CAST[1].model,model?.ermyu?model:null,own])if(m?.anim&&m.holder.visible)tick(m,dt,now);
   // 카메라
   const tall=cam.aspect<1,wide=cam.aspect>1.15;let ta,ty,td,ly,ox=0,oy=0,lx=0,lz=0;
   if(picking()){const d=cur?1:-1,q=1-Math.exp(-dt*6);ta=d*.16+(calm?0:Math.sin(now*.25)*.05);ly=goT?2.2:1.62;ty=goT?2.2:1.85;lx=d*(goT?tall?.32:.95:tall?.02:.18);lz=goT?.5:0;td=goT?(tall?4.6:2.9):tall?Math.max(7.4,2.5/cam.aspect/.6887):Math.max(7.1,5.4/cam.aspect/.6887);oy=goT?0:tall?.13:.12;
@@ -146,11 +146,12 @@ function draw(dt,now){
       const l=$('c'+i).firstElementChild;cp.set(c.hx,3.25,c.hz).project(cam);l.style.transform=`translate(${clamp((cp.x+1)/2*W,50,W-50)}px,${Math.max(38,(1-cp.y)/2*Hh)}px) translate(-50%,-100%)`});
     shockT+=dt;shock.visible=shockT<.6;shock.scale.setScalar(.3+shockT*4.5);shock.material.opacity=Math.max(0,1-shockT/.6)}
   else if(G.state=='title'){if(!calm&&now-(title.at||0)>.15){title.at=now;waveT+=.15;wave(waveT)}const c=true;ta=calm?.3:.12+Math.sin(now*.3)*.45;ty=c?1.9:1.6;ly=c?1.85:1.62;td=tall?(c?9.4:8.6):c?5:5.5;if(tall)oy=c?.27:.2;else ox=-.2}
-  else if(G.state=='clear'){ta=calm?0:Math.sin(G.t*.5)*.5;ty=1.3;ly=1.55;td=tall?8.4:(sea?.group.visible?7:6.6);oy=tall?.07:.1}
+  else if(G.state=='clear'){ta=calm?0:Math.sin(G.t*.5)*(G.stage===2?.12:.5);ty=1.3;ly=1.55;td=tall?8.4:(sea?.group.visible?7:6.6);oy=tall?.07:.1}
   else{const c=_a.copy(S.cam[pl.n]).lerp(S.cam[pl.to],pl.t);ta=Math.hypot(c.x,c.z)>.25?Math.atan2(c.x,c.z):camA;lx=hp.x*.6;lz=hp.z*.6;ly=.35+hp.y*.85;ty=ly+.12+Math.max(0,c.y)*1.5;td=(tall?(sea?.group.visible?4.8:4):3)/zoom}
   const k=1-Math.exp(-dt*5),da=mod(ta-camA+Math.PI,TAU)-Math.PI;camA+=da*k;camY+=(ty-camY)*k;camD+=(td-camD)*k;look.y+=(ly-look.y)*k;look.x+=(lx-look.x)*k;look.z+=(lz-look.z)*k;offX+=(ox-offX)*k;offY+=(oy-offY)*k;
   cam.position.set(look.x+Math.sin(camA)*camD,Math.max(.12,camY),look.z+Math.cos(camA)*camD);if(G.state=='dead'&&!calm)cam.position.y+=Math.sin(now*60)*.05*Math.max(0,.5-G.t);
   if(picking()&&shockT<.3&&!calm)cam.position.y+=Math.sin(now*70)*.035*(1-shockT/.3);cam.lookAt(look);cam.setViewOffset(W,Hh,offX*W,offY*Hh,W,Hh);fill.position.copy(cam.position);
+  if(shore?.visible)updateBeach(cam.position);
   comp.render();
   if(G.state=='play'||G.state=='dead'){const t=Math.max(0,Math.ceil(G.time));$('time').textContent=t;minimap()}
 }

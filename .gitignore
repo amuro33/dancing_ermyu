@@ -14,6 +14,7 @@
 !/src/head.html
 !/src/visual.js
 !/src/sea.js
+!/src/beach.js
 !/src/surface.js
 !/src/sound.js
 !/src/rules.js
@@ -26,6 +27,7 @@
 !/models/elf-web.glb
 !/models/ermyu-web.glb
 !/models/ermyu-stage2.glb
+!/models/ermyu-stage3.glb
 !/models/punk-web.glb
 /tools/*
 !/tools/optimize.mjs

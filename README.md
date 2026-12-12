@@ -43,7 +43,8 @@ node src/build.js
 |---|---|
 | `src/head.html` | 화면 구성과 스타일 |
 | `src/visual.js` | 무대, 조명, 모델, 동작, 스테이지 설정 |
-| `src/sea.js` | 2스테이지 바다 배경과 조명 |
+| `src/sea.js` | 2·3스테이지 바다 배경과 조명 |
+| `src/beach.js` | 3스테이지 모래사장과 해변 소품 |
 | `src/surface.js` | 기둥 놀이판 |
 | `src/rules.js` | 땅따먹기 규칙, 적, 아이템 |
 | `src/ui.js` | 입력, 메뉴, 카메라 |
@@ -56,8 +57,9 @@ node src/build.js
 |---|---|
 | `models/bunny.glb` | 사과토끼 (플레이어, 리깅 및 달리기 동작 포함) |
 | `models/elf-web.glb` | 에르뮤 (캐릭터 선택 화면) |
-| `models/ermyu-web.glb` | 에르뮤 (1·3스테이지, 기쁨 점프, 걷기, 달리기) |
+| `models/ermyu-web.glb` | 에르뮤 (1스테이지, 기쁨 점프, 걷기, 달리기) |
 | `models/ermyu-stage2.glb` | 에르뮤 (2스테이지 아이스 새틴, 대기, 걷다가 방향 전환, 손 흔들기, 걷기, 달리기) |
+| `models/ermyu-stage3.glb` | 에르뮤 (3스테이지 한여름 해변, 힙합 댄스와 방향 전환) |
 | `models/punk-web.glb` | 움찡 (리깅, 춤 포함) |
 
 새 모델은 `tools/`에서 `npm install` 후 용량을 줄여 넣습니다.

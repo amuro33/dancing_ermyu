@@ -1,4 +1,4 @@
-/* 2스테이지: 카메라가 기둥을 돌아도 수평선과 섬은 같은 방향에 남는다. */
+/* 2·3스테이지: 카메라가 기둥을 돌아도 수평선과 섬은 같은 방향에 남는다. */
 function createSea(){
   const group=new T.Group();
   scene.add(group);
@@ -8,10 +8,10 @@ function createSea(){
   noise.wrapS=noise.wrapT=T.RepeatWrapping;
   noise.magFilter=noise.minFilter=T.LinearFilter;
   noise.needsUpdate=true;
-  const time={value:0};
+  const time={value:0},summer={value:false};
   const sky=new T.Mesh(new T.SphereGeometry(40,48,24),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
-    uniforms:{grain:{value:noise},time},
+    uniforms:{grain:{value:noise},time,summer},
     vertexShader:`
       varying vec3 ray;
       void main(){
@@ -22,6 +22,7 @@ function createSea(){
       varying vec3 ray;
       uniform sampler2D grain;
       uniform float time;
+      uniform bool summer;
       float n(vec2 p){
         vec2 f=fract(p);
         return texture2D(grain,(floor(p)+f*f*(3.-2.*f)+.5)/256.).r;
@@ -32,8 +33,8 @@ function createSea(){
       void main(){
         vec3 d=normalize(ray);
         vec2 dir=normalize(d.xz);
-        float y=d.y+.032;
-        vec3 sun=normalize(vec3(-.34,.17,-1.));
+        float y=d.y+(summer?.004:.032);
+        vec3 sun=normalize(vec3(summer?.22:-.34,summer?.245:.17,-1.));
         float glare=max(0.,dot(d,sun));
         vec3 c;
         if(y>=0.){
@@ -51,11 +52,12 @@ function createSea(){
           // 멀리 겹쳐 보이는 섬과 해안선
           float farHill=max(0.,layers(dir*12.)-.40)*.18;
           float hill=max(0.,layers(dir*7.+32.)-.51)*.28;
+          if(summer){hill*=.35;farHill*=.48;}
           c=mix(c,vec3(.11,.34,.50),smoothstep(y,y+.002,farHill));
           vec3 land=mix(vec3(.012,.11,.16),vec3(.06,.26,.22),layers(dir*64.+y*14.));
           c=mix(c,land,smoothstep(y,y+.0015,hill));
         }else{
-          float depth=-y;
+          float depth=-y*(summer?2.3:1.);
           float z=1./(depth+.018);
           vec2 p=dir*z;
           float swell=layers(p*1.6+vec2(time*.16,0.));
@@ -86,19 +88,27 @@ function createSea(){
   sky.renderOrder=-10;
   group.add(sky);
   // 물 위의 밝은 원형 단
+  const platform=new T.Group();group.add(platform);
   const stone=std('#91c8cf',.56,.04,{envMapIntensity:.2});
   const edge=std('#238d9c',.31,.18,{envMapIntensity:.35});
   for(const [r,y,h,mat] of [[1.25,-.07,.14,stone],[1.27,-.15,.04,edge],[1.52,-.24,.14,stone],[1.54,-.33,.06,edge]]){
-    mesh(new T.CylinderGeometry(r,r,h,96),mat,group,0,y).receiveShadow=true
+    mesh(new T.CylinderGeometry(r,r,h,96),mat,platform,0,y).receiveShadow=true
   }
   const light=new T.HemisphereLight('#d3f4ff','#78c6df',.64);
   group.add(light);
-  return {group,time}
+  return {group,time,summer,platform,noise}
 }
-let sea;
-function setScenery(ocean){
+let sea,shore;
+function setScenery(stage){
+  const ocean=stage===1||stage===2;
   if(ocean&&!sea)sea=createSea();
-  if(sea)sea.group.visible=ocean;
+  if(sea){
+    sea.group.visible=ocean;
+    sea.platform.visible=stage===1;
+    sea.summer.value=stage===2
+  }
+  if(stage===2&&!shore)shore=createBeach();
+  if(shore)shore.visible=stage===2;
   stageG.visible=curtain.visible=houseLights.visible=!ocean;
   for(const beam of beams)beam.visible=!ocean;
   key.intensity=ocean?115:150;

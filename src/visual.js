@@ -129,7 +129,17 @@ function loopTurn(source){
 /* GLB에 들어 있는 동작: 이름으로 역할을 나눈다 (대기, 선택 액션, 반응, 춤) */
 function roles(m,ermyu){const f=q=>m.clips.filter(c=>q.test(c.name)),w=f(/wave|greet|hello/i),d=f(/danc|tightrope/i);let i=f(/idle|stand/i)[0];const jump=f(/^Happy_jump_f$/i)[0],walk=f(/^Walking$/i)[0],run=f(/^Running$/i)[0];
   const turn=f(/^Walk_Turn_Right_Female$/i)[0];
-  if(ermyu&&i&&turn&&w.length&&walk&&run){
+  const hiphop=f(/^Hip_Hop_Dance_2$/i)[0];
+  if(ermyu&&hiphop&&turn&&w.length&&walk&&run){
+    const idle=T.AnimationUtils.subclip(hiphop,'idle',0,1,30);idle.duration=1;
+    // 원본의 전진 거리를 빼서 반복할 때 무대 중앙에 머물게 한다.
+    const dance=hiphop.clone(),hips=dance.tracks.find(t=>t.name.endsWith('Hips.position'));
+    if(hips){
+      const z=hips.values,travel=z[z.length-1]-z[2];
+      hips.times.forEach((t,k)=>z[3*k+2]-=travel*t/dance.duration)
+    }
+    m.anim={idle,react:w[0],dances:[dance,loopTurn(turn),...w,walk,run],opening:0};
+  }else if(ermyu&&i&&turn&&w.length&&walk&&run){
     m.anim={idle:i,react:w[0],dances:[loopTurn(turn),...w,walk,run],opening:0};
   }else if(ermyu&&jump&&walk&&run){
     // 인게임 에르뮤는 점프 직전의 선 자세로 대기한다.
@@ -195,8 +205,8 @@ const tint=(m,k)=>{for(const [a,c] of m.mats)a.color.copy(c).multiplyScalar(k*(m
 function setModel(m){if(model&&model!=m)model.holder.visible=false;model=m;tint(m,1);m.holder.visible=true;if(!m.map)bind();idle();fitShell()}
 function useModel(m){setModel(m);title(true)}
 // 선택 화면의 고정 포즈와 인게임 리깅 모델은 별도로 보관한다.
-const ermyuBase={url:'models/ermyu-web.glb'},ermyuAzure={url:'models/ermyu-stage2.glb'};
-const ermyuFor=stage=>stage===1?ermyuAzure:ermyuBase;
+const ermyuVariants=['ermyu-web','ermyu-stage2','ermyu-stage3'].map(file=>({url:'models/'+file+'.glb'}));
+const ermyuFor=stage=>ermyuVariants[stage];
 function prepareErmyu(stage=0){
   const variant=ermyuFor(stage);
   return variant.load??=fetch(variant.url).then(async r=>{
