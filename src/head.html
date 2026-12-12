@@ -60,12 +60,7 @@ dd{margin:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 #title h2{font:400 34px/1.15 "Black Han Sans",serif;margin:0 0 16px}
 #title h3{font-weight:600;font-size:15px;margin:18px 0 8px}
-#load,#best{margin:0;font-size:15px}#load{margin-top:14px}#load:empty,#best:empty{display:none}
-#stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#stages button{padding:0 0 8px;overflow:hidden;font-size:14px;line-height:1.35}
-#stages i{display:block;height:46px;margin-bottom:8px}
-#stages button[aria-pressed=true]{border-color:var(--ink);background:#5a0d1b}
-#stages button:disabled{cursor:default;color:#f6ead999}#stages button:disabled i{opacity:.35}
+#load{margin:0;font-size:15px}#load{margin-top:14px}#load:empty{display:none}
 #end{top:auto;bottom:28px;transform:none;left:50%;translate:-50% 0;text-align:center;width:min(480px,calc(100% - 32px));background:#16060ae8;border:1px solid #d8ad6299;padding:14px}
 #end h2{font:400 28px/1.1 "Black Han Sans",serif;margin:0 0 4px}
 #end p{margin-bottom:10px}
@@ -82,10 +77,10 @@ dd{margin:0}
  #full{display:none}#hud b{font-size:44px}#hud .r b{font-size:30px}#tools{flex-direction:column;top:16px}
  .play #tools,.clear #tools{top:112px}
  #title{top:auto;bottom:0;left:0;width:100%;transform:none;padding:72px 20px 22px;background:linear-gradient(#14050800,#140508e6 110px)}
- #title h2{font-size:27px;margin-bottom:10px}.title #tools{top:auto;bottom:auto;top:12px;right:12px}#select h1{left:20px;top:18px;font-size:26px}#select nav button{font-size:14px;padding:0 8px}#stages i{height:30px}.row{margin-top:12px}
+ #title h2{font-size:27px;margin-bottom:10px}.title #tools{top:auto;bottom:auto;top:12px;right:12px}#select h1{left:20px;top:18px;font-size:26px}#select nav button{font-size:14px;padding:0 8px}.row{margin-top:12px}
  dl{margin-top:12px;gap:2px 12px}.panel p{margin-bottom:12px}
 }
-@media(max-height:620px) and (min-aspect-ratio:1/1){#title h2{font-size:28px;margin-bottom:10px}#stages i{height:28px}.row{margin-top:12px}#title h3{margin:10px 0 6px}}
+@media(max-height:620px) and (min-aspect-ratio:1/1){#title h2{font-size:28px;margin-bottom:10px}.row{margin-top:12px}#title h3{margin:10px 0 6px}}
 </style>
 </head>
 <body>
@@ -107,24 +102,17 @@ dd{margin:0}
   <nav><button data-go="help">조작법</button><button data-go="model">내 모델 넣기</button></nav>
 </section>
 <section id="title" class="panel">
-  <div data-page="pick" hidden>
-    <h2 id="who"></h2>
-    <p id="best"></p>
-    <h3>스테이지</h3>
-    <div id="stages"></div>
-    <div class="row"><button id="start" class="main">공략 시작</button><button data-go="home">캐릭터 다시 고르기</button></div>
-  </div>
   <div data-page="help" hidden>
     <h2>조작법</h2>
     <p>선으로 둘러싼 칸의 가림막이 사라집니다. 보스가 없는 쪽이 내 땅이 되고, 선을 긋는 동안 적에게 닿으면 목숨을 잃습니다.</p>
-    <dl id="keys"><dt>← / → 또는 A / D</dt><dd>캐릭터 선택</dd><dt>Space / Enter</dt><dd>캐릭터 확정</dd><dt>방향키</dt><dd>이동 (WASD도 가능)</dd><dt>스페이스</dt><dd>누른 채 이동하면 선 긋기 시작</dd><dt>되돌아가기</dt><dd>긋던 선을 거꾸로 밟으면 취소</dd><dt>마우스 휠</dt><dd>확대와 축소 (+, - 키도 가능)</dd><dt>P</dt><dd>일시정지</dd></dl>
+    <dl id="keys"><dt>← / → 또는 A / D</dt><dd>캐릭터 선택</dd><dt>Space / Enter</dt><dd>캐릭터 확정 및 게임 시작</dd><dt>방향키</dt><dd>이동 (WASD도 가능)</dd><dt>스페이스</dt><dd>누른 채 이동하면 선 긋기 시작</dd><dt>되돌아가기</dt><dd>긋던 선을 거꾸로 밟으면 취소</dd><dt>마우스 휠</dt><dd>확대와 축소 (+, - 키도 가능)</dd><dt>P</dt><dd>일시정지</dd></dl>
     <div class="row"><button data-go="home">뒤로</button></div>
   </div>
   <div data-page="model" hidden>
     <h2>내 모델 넣기</h2>
     <p>GLB 파일을 고르거나 화면에 끌어다 놓으세요. 파일은 이 기기에서만 쓰이고 어디로도 올라가지 않습니다.</p>
     <div class="row"><button id="glb" class="main">GLB 파일 고르기</button><button id="turn">90° 돌리기</button><input id="file" type="file" accept=".glb" hidden></div>
-    <div class="row"><button data-go="pick">이 모델로 시작</button><button data-go="home">뒤로</button></div>
+    <div class="row"><button id="start" disabled>이 모델로 시작</button><button data-go="home">뒤로</button></div>
     <p id="load" role="status"></p>
   </div>
 </section>

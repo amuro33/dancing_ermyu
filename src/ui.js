@@ -27,20 +27,33 @@ function mode(){syncMusic();shell.material.opacity=G.state=='title'?.7:1;documen
 function hud(){const s=STAGES[G.stage];$('sname').textContent=`${G.stage+1}. ${s.name}`;$('left').textContent=G.state=='clear'?0:need();$('score').textContent=G.score.toLocaleString();$('hearts').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<G.lives?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label','목숨 '+G.lives)}
 function begin(stage,fresh){if(fresh)G.score=0;G.lives=5;reset(stage);G.state='play';view();$('end').hidden=true;drop();mode();hud();mapBase();camA=0;document.activeElement?.blur();G.ready=1.3;toast('READY')}
 /* 메인화면: 첫 화면, 선택, 조작법, 내 모델 */
-let pageNow='home',sel=0,opened=0,waveT=0;try{opened=clamp(+localStorage.dancecut_open||0,0,STAGES.length-1)}catch{}
-const unlock=n=>{opened=Math.max(opened,Math.min(n,STAGES.length-1));try{localStorage.dancecut_open=opened}catch{}};
-function page(p){pageNow=p;for(const d of document.querySelectorAll('[data-page]'))d.hidden=d.dataset.page!=p;stageList();$('who').textContent=(model?.name||'마네킹')+' 공략';let b=0;try{b=+localStorage.dancecut_best||0}catch{}$('best').textContent=b?'최고 점수 '+b.toLocaleString():'';view()}
-function stageList(){$('stages').innerHTML=STAGES.map((s,k)=>`<button id="s${k}" aria-pressed="${k==sel}" ${k>opened?'disabled':''}><i style="background:repeating-linear-gradient(90deg,${s.line} 0 1px,transparent 1px 25%),repeating-linear-gradient(${s.line} 0 1px,transparent 1px 50%),${s.base}"></i>${s.name}<br>${k>opened?'잠김':'목표 '+s.goal+'%'}</button>`).join('')}
-$('stages').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;sel=+b.id.slice(1);stageList();$(b.id).focus();title(true)};
-for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{page(b.dataset.go);if(b.dataset.go=='home')$('c'+cur).focus();if(b.dataset.go=='pick')$('start').focus()};
+let pageNow='home',waveT=0;
+function page(p){
+  pageNow=p;
+  for(const d of document.querySelectorAll('[data-page]'))d.hidden=d.dataset.page!=p;
+  if(p==='model'&&own&&model!==own){setModel(own);title(true);return}
+  view()
+}
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{page(b.dataset.go);if(b.dataset.go=='home')$('c'+cur).focus()};
 /* 캐릭터 선택: 올려놓으면 앞으로 나오고, 누르면 확정 */
 let cur=0,goT=0;
 function card(){const c=CAST[cur];$('cname').textContent=c.name;$('cdesc').textContent=c.desc;$('pickgo').textContent=c.model?c.name+' 공략하기':c.fail?'다시 불러오기':'불러오는 중';$('pickgo').disabled=!c.model&&!c.fail}
 function act(k){const c=CAST[k];c.a=0;c.hit=false;if(c.model?.anim)play(c.model,c.model.anim.act,.2,true);if(k==0)[0,4,7,12].forEach((n,i)=>sfx(hz(76+n),.3,'sine',.07,0,i*.09))}
 function choose(k,again){if(goT)return;const ch=cur!=k;cur=k;for(const i of [0,1])$('c'+i).classList.toggle('on',i==k);card();if((ch||again)&&CAST[k].model&&!(CAST[k].a<ACTS[k].len*.6&&!ch))act(k)}
 function audio(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}
-function confirmCast(k){if(goT)return;const c=CAST[k];if(!c.model){if(c.fail)fetchCast(k);return}audio();choose(k);if(k===0)prepareErmyu();
-  [0,7,12].forEach((n,i)=>sfx(hz(60+n),.35,'sawtooth',.06,0,i*.05));$('select').classList.add('go');goT=setTimeout(()=>{goT=0;$('select').classList.remove('go');if(G.state!='title')return;pageNow='pick';useModel(c.model);page('pick');$('start').focus()},calm?150:800)}
+async function confirmCast(k){
+  if(goT||!picking())return;
+  const c=CAST[k];
+  if(!c.model){if(c.fail)fetchCast(k);return}
+  audio();choose(k);goT=true;
+  [0,7,12].forEach((n,i)=>sfx(hz(60+n),.35,'sawtooth',.06,0,i*.05));
+  $('select').classList.add('go');
+  const [m]=await Promise.all([k===0?prepareErmyu():c.model,new Promise(r=>setTimeout(r,calm?0:350))]);
+  goT=false;$('select').classList.remove('go');
+  if(!picking())return;
+  if(!m){toast('에르뮤를 불러오지 못했어요. 다시 시도하세요');return}
+  setModel(m);begin(0,true)
+}
 for(const k of [0,1]){const b=$('c'+k);b.onfocus=()=>{if(b.matches(':focus-visible'))choose(k)};b.onclick=()=>{audio();if(CAST[k].fail){choose(k);fetchCast(k)}else choose(k,true)};b.ondblclick=()=>confirmCast(k)}
 $('pickgo').onclick=()=>confirmCast(cur);
 const picking=()=>G.state=='title'&&pageNow=='home';
@@ -49,6 +62,7 @@ function view(){const d=picking(),t=G.state=='title';if(t)$('toast').classList.r
   for(const c of CAST)if(c.model){c.model.holder.visible=d||c.model==model;if(!d)tint(c.model,1)}if(own)own.holder.visible=!d&&own==model;
   if(d){shards.count=0;bits.length=0}else if(t){idle()}if(t)shell.visible=grid.visible=rails.visible=net.visible=!d;if(t)mode()}
 addEventListener('keydown',e=>{if(G.state!='title')return;
+  if(goT){e.preventDefault();return}
   if(e.key=='Enter'||e.code=='Space'){
     if(e.repeat){e.preventDefault();return}
     if(picking()&&(e.target==document.body||e.target.matches('.side,#pickgo'))){
@@ -60,22 +74,11 @@ addEventListener('keydown',e=>{if(G.state!='title')return;
 // 패널이 물결처럼 떼어졌다 다시 덮인다
 function wave(t,first){const thr=calm?.62:.56+.34*Math.sin(t*.45),gone=[];let ch=first;S.pc.forEach((c,p)=>{const o=c.y<.2||c.y>topY*FACE()||c.y/topY+c.x*.22>thr?1:0;if(o!=G.own[S.pf[p][0]]){ch=true;for(const f of S.pf[p])G.own[f]=o;if(o)gone.push(...S.pf[p])}});
   if(ch){sync();if(!first&&gone.length)burst(gone,14,.6)}}
-function title(keep){G.state='title';if(gameErmyu&&model===gameErmyu)setModel(CAST[0].model);reset(sel);clearActors();hero.visible=false;$('end').hidden=true;G.own.fill(0);wave(waveT,true);
+function title(keep){G.state='title';if(gameErmyu&&model===gameErmyu)setModel(CAST[0].model);reset(0);clearActors();hero.visible=false;$('end').hidden=true;G.own.fill(0);wave(waveT,true);
   if(!keep)pageNow='home';page(pageNow)}
 function pause(){if(G.state=='play'){G.state='pause';panel('일시정지','잠깐 쉬어가요.','계속하기','처음으로');mode()}else if(G.state=='pause'){G.state='play';$('end').hidden=true;drop();mode();document.activeElement?.blur()}}
-$('start').onclick=async()=>{
-  audio();
-  if(model&&model===CAST[0].model){
-    const start=$('start');start.disabled=true;start.textContent='에르뮤 준비 중';
-    const m=await prepareErmyu();
-    start.disabled=false;start.textContent='공략 시작';
-    if(pageNow!='pick'||G.state!='title'||model!==CAST[0].model)return;
-    if(!m){toast('에르뮤를 불러오지 못했어요. 다시 시도하세요');return}
-    setModel(m)
-  }
-  begin(sel,true)
-};
-$('go').onclick=()=>{if(G.state=='pause')pause();else if(G.state=='over')begin(G.stage,true);else if(G.stage<STAGES.length-1){sel=G.stage+1;begin(sel)}else{title()}};
+$('start').onclick=()=>{if(own){audio();setModel(own);begin(0,true)}};
+$('go').onclick=()=>{if(G.state=='pause')pause();else if(G.state=='over')begin(G.stage,true);else if(G.stage<STAGES.length-1)begin(G.stage+1);else{title()}};
 $('alt').onclick=()=>{if(G.state=='clear'){G.dance=(G.dance+1)%danceCount();G.t=2}else{title()}};
 $('pause').onclick=pause;$('mute').onclick=()=>{mute=!mute;syncMusic();$('mute').textContent=mute?'소리 켜기':'소리 끄기'};
 

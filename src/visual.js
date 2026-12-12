@@ -174,7 +174,7 @@ function prepareErmyu(){
   }).catch(e=>{console.error(e);ermyuLoad=null;return null})
 }
 let own=null; // 직접 넣은 모델
-async function loadGLB(buf){const b=$('start'),say=t=>{b.disabled=!!t;$('load').textContent=t};say('모델 준비 중');await new Promise(r=>setTimeout(r,30));
+async function loadGLB(buf){const b=$('start'),say=t=>{b.disabled=!!t||!own;$('load').textContent=t};say('모델 준비 중');await new Promise(r=>setTimeout(r,30));
   try{const m=await parse(buf);if(own){scene.remove(own.holder);own.shell?.S.geo.dispose();own.holder.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const a of [o.material].flat()){for(const k in a)if(a[k]&&a[k].isTexture)a[k].dispose();a.dispose()}}})}own=m;m.name='내 모델';useModel(m)}
   catch(e){console.error(e);toast('이 GLB는 읽지 못했어요')}say('')}
 function turn(){ // 모델이 옆이나 뒤를 볼 때
@@ -189,7 +189,7 @@ async function fetchCast(k){const c=CAST[k],say=t=>$('c'+k).querySelector('span'
   catch(e){console.error(e);c.fail=true;say(c.name+' 다시 불러오기');$('c'+k).classList.add('fail')}
   $('c'+k).disabled=false;card()}
 $('glb').onclick=()=>$('file').click();$('turn').onclick=turn;
-const take=async f=>{if(!f||$('start').disabled)return;if(!/\.glb$/i.test(f.name)){toast('GLB 파일만 넣을 수 있어요');return}if(G.state!='title')title(true);page('model');await loadGLB(await f.arrayBuffer())};
+const take=async f=>{if(!f||goT||$('load').textContent)return;if(!/\.glb$/i.test(f.name)){toast('GLB 파일만 넣을 수 있어요');return}if(G.state!='title')title(true);page('model');await loadGLB(await f.arrayBuffer())};
 $('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();$('drop').hidden=false});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=true});
 addEventListener('drop',e=>{e.preventDefault();$('drop').hidden=true;take(e.dataTransfer.files[0])});

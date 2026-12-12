@@ -51,7 +51,7 @@ function hurt(){
   if(G.state!='play'||pl.inv>0)return;
   if(fx.shield){fx.shield=false;pl.inv=1.5;toast('방어막이 막았다!');sfx(300,.3,'sine',.2,900);return}
   G.lives--;G.state='dead';G.t=0;sfx(420,.5,'sawtooth',.12,60);G.trail=[];TE.clear();hud()}
-function win(){G.state='clear';G.t=0;unlock(G.stage+1);G.dance=model?.anim?.opening??G.stage%3;const bonus=Math.round(G.time)*20+Math.round((pct()-STAGES[G.stage].goal)*100);G.score+=Math.max(0,bonus);
+function win(){G.state='clear';G.t=0;G.dance=model?.anim?.opening??G.stage%3;const bonus=Math.round(G.time)*20+Math.round((pct()-STAGES[G.stage].goal)*100);G.score+=Math.max(0,bonus);
   const rest=[];for(let f=0;f<S.F;f++)if(!G.own[f])rest.push(f);burst(rest,500,1.6);shell.visible=grid.visible=rails.visible=net.visible=false;wire.count=0;clearActors();
   hero.visible=true;toast(STAGES[G.stage].name+' 클리어!');[0,4,7,12,16].forEach((n,k)=>sfx(hz(72+n),.3,'square',.07,0,k*.09));mode();hud();
   try{G.best=Math.max(G.score,+localStorage.dancecut_best||0);localStorage.dancecut_best=G.best}catch{G.best=G.score}
