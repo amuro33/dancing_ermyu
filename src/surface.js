@@ -19,7 +19,7 @@ function tubeOf(pts){
 // 깊이만 앞으로 당긴다: 기둥 밖으로 나온 팔이나 치마가 선과 플레이어를 가리지 않게. cull이면 뒤쪽 선은 감춘다
 const near=(m,B,cull)=>{m.onBeforeCompile=sh=>{sh.uniforms.uAx=axis;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uAx;').replace('#include <project_vertex>',`#include <project_vertex>
   {vec4 nq=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+${B.toFixed(3)},1.);gl_Position.z=nq.z/nq.w*gl_Position.w;${cull?'vec3 ip=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;if(dot(ip.xz-uAx,cameraPosition.xz-ip.xz)<0.)gl_Position=vec4(2.,2.,2.,1.);':''}}`)};m.customProgramCacheKey=()=>'near'+B+!!cull;return m};
-const ahead=g=>{g.traverse(o=>{if(o.isMesh&&o!=ghost)o.material=near(o.material.clone(),.55)});return g};
+const ahead=g=>{g.traverse(o=>{if(o.isMesh)o.material=near(o.material.clone(),.55)});return g};
 const shell=new T.Mesh(new T.BufferGeometry(),near(new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:.38,envMapIntensity:.6}),.45));shell.renderOrder=4;shell.frustumCulled=false;scene.add(shell);
 function fitShell(){
   if(model?.shell)({S,topY}=model.shell);else{const pts=sample(model?model.holder:doll.root);topY=0;for(let k=1;k<pts.length;k+=3)topY=Math.max(topY,pts[k]);S=tubeOf(pts);if(model)model.shell={S,topY}}

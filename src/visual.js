@@ -222,7 +222,6 @@ function critter(col,r,spikes){const g=new T.Group(),steel=std('#1a1416',.25,.9)
   for(let k=0;k<spikes;k++){const a=k/spikes*TAU,c=mesh(new T.ConeGeometry(r*.13,r*.7,4),steel,g,Math.sin(a)*r*1.25,Math.cos(a)*r*1.25);c.rotation.z=-a}
   mesh(new T.TorusGeometry(r*.78,r*.035,8,40),glow(col,3),g,0,0,r*.12);scene.add(g);return ahead(g)}
 const hero=new T.Group();scene.add(hero);
-// 토끼는 귀까지 위치 표시 원 안에 맞추고, 충돌 판정은 기존 경로를 따른다.
 const bunny=new T.Group();hero.add(bunny);
 bunny.position.z=.028;
 let bunnyMotion=null;
@@ -270,6 +269,3 @@ function animateBunny(dt){
   const turn=mod(facing-bunny.rotation.y+Math.PI,TAU)-Math.PI;
   bunny.rotation.y+=turn*blend
 }
-const ghost=new T.Mesh(new T.RingGeometry(.084,.09,40),new T.MeshBasicMaterial({color:'#fff0cf',transparent:true,opacity:.28,depthTest:false,side:T.DoubleSide}));ghost.renderOrder=9;hero.add(ghost); // 몸에 가려져도 위치가 보이게
-const ringM=new T.Mesh(new T.TorusGeometry(.092,.003,8,48),glow('#fff0cf'));hero.add(ringM);ahead(hero);
-
