@@ -225,16 +225,44 @@ const hero=new T.Group();scene.add(hero);
 // 토끼는 귀까지 위치 표시 원 안에 맞추고, 충돌 판정은 기존 경로를 따른다.
 const bunny=new T.Group();hero.add(bunny);
 bunny.position.z=.028;
-const bunnyReady=new GLTFLoader().loadAsync('models/bunny.glb').then(({scene:body})=>{
-  body.scale.setScalar(.145);
+let bunnyMotion=null;
+const bunnyReady=new GLTFLoader().loadAsync('models/bunny.glb').then(({scene:body,animations})=>{
   body.traverse(o=>{
     if(!o.isMesh)return;
+    o.frustumCulled=false;
     const original=o.material;
     o.material=near(new T.MeshBasicMaterial({map:original.map}),.55);
     original.dispose()
   });
-  bunny.add(body)
-}).catch(e=>console.warn('토끼 모델을 불러오지 못해 위치 표시 원만 사용합니다.',e));
+  const mixer=new T.AnimationMixer(body);
+  // 별도 대기 동작이 없어 걷기의 한 자세에서 달리기로 부드럽게 전환한다.
+  const idle=mixer.clipAction(T.AnimationClip.findByName(animations,'Walking')).play();
+  idle.time=.25;idle.paused=true;
+  const run=mixer.clipAction(T.AnimationClip.findByName(animations,'Running')).setEffectiveWeight(0).play();
+  mixer.update(0);
+  body.updateMatrixWorld(true);
+  const bounds=new T.Box3().setFromObject(body,true);
+  const scale=.145/(bounds.max.y-bounds.min.y);
+  body.position.addScaledVector(bounds.getCenter(new V3()),-1);
+  bunny.scale.setScalar(scale);
+  bunny.add(body);
+  bunnyMotion={mixer,idle,run,weight:0}
+}).catch(e=>console.warn('사과토끼를 불러오지 못했습니다.',e));
+const stride=new V3(),rightAxis=new V3();
+function animateBunny(dt){
+  if(!bunnyMotion||!hero.visible||G.state==='pause')return;
+  const m=bunnyMotion,moving=G.state==='play'&&pl.mv;
+  const blend=1-Math.exp(-dt*22);
+  m.weight+=((moving?1:0)-m.weight)*blend;
+  m.idle.setEffectiveWeight(1-m.weight);
+  m.run.setEffectiveWeight(m.weight);
+  m.run.timeScale=fx.fast>0?1.5:1;
+  m.run.paused=m.weight<.001;
+  m.mixer.update(dt);
+  // 가로 이동 시 얼굴이 보이는 범위 안에서 진행 방향으로 몸을 돌린다.
+  const side=moving?stride.copy(S.pos[pl.to]).sub(S.pos[pl.n]).normalize().dot(rightAxis.set(1,0,0).applyQuaternion(hero.quaternion)):0;
+  bunny.rotation.y+=(side*.8-bunny.rotation.y)*blend
+}
 const ghost=new T.Mesh(new T.RingGeometry(.084,.09,40),new T.MeshBasicMaterial({color:'#fff0cf',transparent:true,opacity:.28,depthTest:false,side:T.DoubleSide}));ghost.renderOrder=9;hero.add(ghost); // 몸에 가려져도 위치가 보이게
 const ringM=new T.Mesh(new T.TorusGeometry(.092,.003,8,48),glow('#fff0cf'));hero.add(ringM);ahead(hero);
 
