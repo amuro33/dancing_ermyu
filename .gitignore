@@ -1,6 +1,7 @@
 # 게임에 필요한 파일만 올린다
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/index.html
 !/src/
