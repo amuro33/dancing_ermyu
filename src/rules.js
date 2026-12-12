@@ -7,7 +7,7 @@ const ppos=o=>o.copy(S.pos[pl.n]).lerp(S.pos[pl.mv?pl.to:pl.n],pl.t),pnor=o=>uni
 function paint(){const s=STAGES[G.stage];S.col=S.pf.map((_,p)=>new T.Color(s.base).offsetHSL(0,0,(hash(p,3)-.5)*.04));for(const o of items)S.col[S.pan[o.f]].set(s.item);
   grid.material.color.set(s.line);key.color.set(s.light);for(const l of rims)l.color.set(s.rim);for(const b of beams)b.material.color.set(s.light);strip.material.color.set(s.rim).multiplyScalar(3)}
 function sync(){
-  const a=S.geo.attributes.color;for(let f=0;f<S.F;f++){const c=S.col[S.pan[f]],o=G.own[f]?0:.7;for(let k=0;k<6;k++)a.setXYZW(f*6+k,c.r,c.g,c.b,o)}a.needsUpdate=true;
+  const a=S.geo.attributes.color;for(let f=0;f<S.F;f++){const c=S.col[S.pan[f]],o=G.own[f]?0:1;for(let k=0;k<6;k++)a.setXYZW(f*6+k,c.r,c.g,c.b,o)}a.needsUpdate=true;
   grid.count=rails.count=net.count=0;for(const k of S.lines){const e=S.edges[k],n=e.f.reduce((m,f)=>m+G.own[f],0),o=G.line[k]||n&&n<e.f.length?rails:n?net:grid;bar(o,S.pos[e.a],S.nor[e.a],S.pos[e.b],S.nor[e.b],o==rails?.012:o==net?.005:.007,.004)}
   for(const o of [grid,rails,net])o.instanceMatrix.needsUpdate=true;if(G.state!='title')mapBase()}
 const cleared=()=>S.pf.reduce((m,l)=>m+G.own[l[0]],0)-start0,total=()=>S.pf.length-start0,pct=()=>cleared()/total()*100;

@@ -9,7 +9,7 @@ addEventListener('keydown',e=>{
   else if(e.code=='KeyP'||e.code=='Escape')pause();else if(e.code=='KeyM')$('mute').click()});
 addEventListener('keyup',e=>{held=held.filter(k=>k!=e.code);if(e.code=='Space')cutHeld=false});
 const drop=()=>{held=[];tap=null;cutHeld=false;joy=null;$('cut').classList.remove('on')};
-addEventListener('blur',()=>{drop();if(G.state=='play'&&document.activeElement!=$('player'))pause()});
+addEventListener('blur',()=>{drop();if(G.state=='play')pause()});
 $('cut').onpointerdown=e=>{e.preventDefault();$('cut').setPointerCapture(e.pointerId);cutHeld=true;$('cut').classList.add('on')};
 $('cut').onpointerup=$('cut').onpointercancel=()=>{cutHeld=false;$('cut').classList.remove('on')};
 const st=$('stick'),kn=st.firstElementChild;
@@ -22,7 +22,7 @@ st.onpointerup=st.onpointercancel=()=>{joy=null;kn.style.transform=''};
 let toastT;
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1300)}
 function panel(h,p,a,b){$('eh').textContent=h;$('ep').textContent=p;$('go').textContent=a;$('alt').textContent=b;$('end').hidden=false}
-function mode(){syncMusic();document.body.classList.toggle('play',G.state=='play'||G.state=='dead');document.body.classList.toggle('clear',G.state=='clear');
+function mode(){syncMusic();shell.material.opacity=G.state=='title'?.7:1;document.body.classList.toggle('play',G.state=='play'||G.state=='dead');document.body.classList.toggle('clear',G.state=='clear');
   const t=G.state=='title';document.body.classList.toggle('title',t);$('title').hidden=!t||pageNow=='home';$('select').hidden=!t||pageNow!='home';$('hud').hidden=G.state=='title';$('map').hidden=$('pause').hidden=!(G.state=='play'||G.state=='dead')}
 function hud(){const s=STAGES[G.stage];$('sname').textContent=`${G.stage+1}. ${s.name}`;$('left').textContent=G.state=='clear'?0:need();$('score').textContent=G.score.toLocaleString();$('hearts').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<G.lives?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label','목숨 '+G.lives)}
 function begin(stage,fresh){if(fresh)G.score=0;G.lives=5;reset(stage);G.state='play';view();$('end').hidden=true;drop();mode();hud();mapBase();camA=0;document.activeElement?.blur();G.ready=1.3;toast('READY')}

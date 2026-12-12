@@ -86,18 +86,11 @@ dd{margin:0}
  dl{margin-top:12px;gap:2px 12px}.panel p{margin-bottom:12px}
 }
 @media(max-height:620px) and (min-aspect-ratio:1/1){#title h2{font-size:28px;margin-bottom:10px}#stages i{height:28px}.row{margin-top:12px}#title h3{margin:10px 0 6px}}
-#music{position:fixed;left:18px;bottom:18px;width:240px;height:200px;border:0;outline:1px solid #d8ad6299}
-@media(max-width:1020px),(pointer:coarse){
- #music{left:6px;bottom:6px;width:200px}
- .clear #music{top:6px;bottom:auto}
- .play:has(#music:not([hidden])) #stick{bottom:216px}
- .play:has(#music:not([hidden])) #map{right:6px;bottom:6px;width:min(148px,calc(100vw - 222px));height:auto}
-}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="게임 화면"></canvas>
-<div id="music" hidden><div id="player"></div></div>
+<audio id="bgm" src="audio/suika.mp3" preload="metadata" loop></audio>
 <div id="hud" hidden>
   <div><b id="time"></b><span>시간</span><b id="left"></b><span>남은 패널</span></div>
   <div class="r"><b id="score"></b><span id="sname"></span><div id="hearts"></div></div>
@@ -415,44 +408,24 @@ const ghost=new T.Mesh(new T.RingGeometry(.1,.112,40),new T.MeshBasicMaterial({c
 const ringM=new T.Mesh(new T.TorusGeometry(.115,.006,8,48),glow('#fff0cf',2));hero.add(ringM);ahead(hero);
 
 /* ---------- 소리 ---------- */
-let AC,mute=false,beatN=0,nextT=0;
+let AC,mute=false;
 function note(f,t,d,type='square',v=.05,f2){if(!AC||mute)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
 const sfx=(f,d=.12,type,v,f2,w=0)=>AC&&note(f,AC.currentTime+w,d,type,v,f2);
-// 유튜브 재생이 불가능할 때만 기존 반주를 사용한다.
-const song='QSWUAGAQQ5A',musicRoom=matchMedia('(min-width:1021px) and (min-height:460px), (min-height:640px) and (min-width:340px)');
-let player,loading=false,failed=false,playing=false;
-function wantsMusic(){return !mute&&!document.hidden&&['play','dead','clear'].includes(G.state)&&musicRoom.matches&&!failed}
-function musicError(){failed=true;playing=false;$('music').hidden=true;player?.destroy()}
+const hz=n=>440*2**((n-69)/12);
+const bgm=$('bgm');
+bgm.volume=.4;
 function syncMusic(){
-  const on=wantsMusic();
-  $('music').hidden=!on;
-  if(!on){playing=false;if(player){player.mute();player.pauseVideo()}return}
-  if(player){player.unMute();player.playVideo();return}
-  if(loading)return;
-  loading=true;
-  window.onYouTubeIframeAPIReady=()=>new YT.Player('player',{
-    width:'100%',height:'100%',videoId:song,
-    playerVars:{playsinline:1,loop:1,playlist:song,origin:location.origin},
-    events:{
-      onReady:e=>{player=e.target;player.setVolume(40);syncMusic()},
-      onStateChange:e=>{playing=e.data===1;if((playing||e.data===3)&&!wantsMusic())e.target.pauseVideo()},
-      onAutoplayBlocked:()=>{if(wantsMusic())toast('음악은 왼쪽 영상에서 재생하세요')},
-      onError:musicError
-    }
-  });
-  const api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';api.onerror=musicError;document.head.append(api)
+  if(mute||document.hidden||!['play','dead','clear'].includes(G.state)){
+    bgm.pause();
+    if(G.state==='title'||G.state==='over')bgm.currentTime=0;
+    return
+  }
+  if(bgm.paused)bgm.play().catch(e=>{
+    if(e.name!=='AbortError')console.warn('배경음악 재생 실패',e)
+  })
 }
 document.addEventListener('visibilitychange',syncMusic);
-musicRoom.addEventListener('change',syncMusic);
-const hz=n=>440*2**((n-69)/12),CH=[57,53,48,55],MEL=[0,3,7,12,10,7,3,7,0,7,12,15,12,10,7,3];
-setInterval(()=>{if(!AC||document.hidden||playing)return;if(nextT<AC.currentTime)nextT=AC.currentTime+.05;
-  while(nextT<AC.currentTime+.2){const n=beatN++,full=G.state=='clear',r=CH[Math.floor(n/16)%4],sp=60/128/4;
-    if(G.state=='play'||G.state=='dead'||full){if(n%4==0)note(150,nextT,.13,'sine',full?.28:.14,45);if(n%4==2)note(hz(r-12),nextT,.16,'triangle',.15);
-      if(full){if(n%2)note(6500,nextT,.03,'square',.012);if(n%2==0)note(hz(r+12+MEL[(n/2)%16]),nextT,.16,'square',.035);if(n%8==4)for(const k of [0,r==57?3:4,7])note(hz(r+k+12),nextT,.12,'sawtooth',.022)}
-      else if(n%8==0)note(hz(r+12+MEL[(n/4)%16]),nextT,.12,'triangle',.05)}
-    nextT+=sp}},60);
-
 /* ---------- 게임 규칙: 점(n), 변(e), 칸(f)으로 된 표면 그물 위에서 동작 ---------- */
 const safe=e=>G.line[e]||S.edges[e].f.some(f=>G.own[f]),nodeSafe=n=>S.nb[n].some(x=>safe(x.e));
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -462,7 +435,7 @@ const ppos=o=>o.copy(S.pos[pl.n]).lerp(S.pos[pl.mv?pl.to:pl.n],pl.t),pnor=o=>uni
 function paint(){const s=STAGES[G.stage];S.col=S.pf.map((_,p)=>new T.Color(s.base).offsetHSL(0,0,(hash(p,3)-.5)*.04));for(const o of items)S.col[S.pan[o.f]].set(s.item);
   grid.material.color.set(s.line);key.color.set(s.light);for(const l of rims)l.color.set(s.rim);for(const b of beams)b.material.color.set(s.light);strip.material.color.set(s.rim).multiplyScalar(3)}
 function sync(){
-  const a=S.geo.attributes.color;for(let f=0;f<S.F;f++){const c=S.col[S.pan[f]],o=G.own[f]?0:.7;for(let k=0;k<6;k++)a.setXYZW(f*6+k,c.r,c.g,c.b,o)}a.needsUpdate=true;
+  const a=S.geo.attributes.color;for(let f=0;f<S.F;f++){const c=S.col[S.pan[f]],o=G.own[f]?0:1;for(let k=0;k<6;k++)a.setXYZW(f*6+k,c.r,c.g,c.b,o)}a.needsUpdate=true;
   grid.count=rails.count=net.count=0;for(const k of S.lines){const e=S.edges[k],n=e.f.reduce((m,f)=>m+G.own[f],0),o=G.line[k]||n&&n<e.f.length?rails:n?net:grid;bar(o,S.pos[e.a],S.nor[e.a],S.pos[e.b],S.nor[e.b],o==rails?.012:o==net?.005:.007,.004)}
   for(const o of [grid,rails,net])o.instanceMatrix.needsUpdate=true;if(G.state!='title')mapBase()}
 const cleared=()=>S.pf.reduce((m,l)=>m+G.own[l[0]],0)-start0,total=()=>S.pf.length-start0,pct=()=>cleared()/total()*100;
@@ -568,7 +541,7 @@ addEventListener('keydown',e=>{
   else if(e.code=='KeyP'||e.code=='Escape')pause();else if(e.code=='KeyM')$('mute').click()});
 addEventListener('keyup',e=>{held=held.filter(k=>k!=e.code);if(e.code=='Space')cutHeld=false});
 const drop=()=>{held=[];tap=null;cutHeld=false;joy=null;$('cut').classList.remove('on')};
-addEventListener('blur',()=>{drop();if(G.state=='play'&&document.activeElement!=$('player'))pause()});
+addEventListener('blur',()=>{drop();if(G.state=='play')pause()});
 $('cut').onpointerdown=e=>{e.preventDefault();$('cut').setPointerCapture(e.pointerId);cutHeld=true;$('cut').classList.add('on')};
 $('cut').onpointerup=$('cut').onpointercancel=()=>{cutHeld=false;$('cut').classList.remove('on')};
 const st=$('stick'),kn=st.firstElementChild;
@@ -581,7 +554,7 @@ st.onpointerup=st.onpointercancel=()=>{joy=null;kn.style.transform=''};
 let toastT;
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1300)}
 function panel(h,p,a,b){$('eh').textContent=h;$('ep').textContent=p;$('go').textContent=a;$('alt').textContent=b;$('end').hidden=false}
-function mode(){syncMusic();document.body.classList.toggle('play',G.state=='play'||G.state=='dead');document.body.classList.toggle('clear',G.state=='clear');
+function mode(){syncMusic();shell.material.opacity=G.state=='title'?.7:1;document.body.classList.toggle('play',G.state=='play'||G.state=='dead');document.body.classList.toggle('clear',G.state=='clear');
   const t=G.state=='title';document.body.classList.toggle('title',t);$('title').hidden=!t||pageNow=='home';$('select').hidden=!t||pageNow!='home';$('hud').hidden=G.state=='title';$('map').hidden=$('pause').hidden=!(G.state=='play'||G.state=='dead')}
 function hud(){const s=STAGES[G.stage];$('sname').textContent=`${G.stage+1}. ${s.name}`;$('left').textContent=G.state=='clear'?0:need();$('score').textContent=G.score.toLocaleString();$('hearts').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<G.lives?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label','목숨 '+G.lives)}
 function begin(stage,fresh){if(fresh)G.score=0;G.lives=5;reset(stage);G.state='play';view();$('end').hidden=true;drop();mode();hud();mapBase();camA=0;document.activeElement?.blur();G.ready=1.3;toast('READY')}

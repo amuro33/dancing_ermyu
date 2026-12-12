@@ -6,6 +6,9 @@
 !/index.html
 !/src/
 !/models/
+!/audio/
+/audio/*
+!/audio/suika.mp3
 !/tools/
 /src/*
 !/src/head.html
