@@ -100,7 +100,10 @@ function retarget(){doll.root.updateMatrixWorld(true);const m=model.map;
     b.updateMatrixWorld(true)}}
 /* GLB에 들어 있는 동작: 이름으로 역할을 나눈다 (대기, 선택 액션, 반응, 춤) */
 function roles(m,ermyu){const f=q=>m.clips.filter(c=>q.test(c.name)),w=f(/wave|greet|hello/i),d=f(/danc|tightrope/i);let i=f(/idle|stand/i)[0];const jump=f(/^Happy_jump_f$/i)[0],walk=f(/^Walking$/i)[0],run=f(/^Running$/i)[0];
-  if(ermyu&&jump&&walk&&run){
+  if(ermyu&&d.length&&w.length&&walk&&run){
+    const idle=T.AnimationUtils.subclip(walk,'idle',0,1,30);idle.duration=1;
+    m.anim={idle,react:w[0],dances:[...d,...w,walk,run],opening:0};
+  }else if(ermyu&&jump&&walk&&run){
     // 인게임 에르뮤는 점프 직전의 선 자세로 대기한다.
     const idle=T.AnimationUtils.subclip(jump,'idle',0,1,30);idle.duration=1;
     m.anim={idle,react:walk,dances:[jump,walk,run],opening:0};
@@ -164,14 +167,16 @@ const tint=(m,k)=>{for(const [a,c] of m.mats)a.color.copy(c).multiplyScalar(k*(m
 function setModel(m){if(model&&model!=m)model.holder.visible=false;model=m;tint(m,1);m.holder.visible=true;if(!m.map)bind();idle();fitShell()}
 function useModel(m){setModel(m);title(true)}
 // 선택 화면의 고정 포즈와 인게임 리깅 모델은 별도로 보관한다.
-let gameErmyu,ermyuLoad;
-function prepareErmyu(){
-  return ermyuLoad??=fetch('models/ermyu-web.glb').then(async r=>{
+const ermyuBase={url:'models/ermyu-web.glb'},ermyuAzure={url:'models/ermyu-stage2.glb'};
+const ermyuFor=stage=>stage===1?ermyuAzure:ermyuBase;
+function prepareErmyu(stage=0){
+  const variant=ermyuFor(stage);
+  return variant.load??=fetch(variant.url).then(async r=>{
     if(!r.ok)throw Error(r.status);
     const m=await parse(await r.arrayBuffer(),true);
-    gameErmyu=Object.assign(m,{name:CAST[0].name,face:CAST[0].face});
-    return gameErmyu
-  }).catch(e=>{console.error(e);ermyuLoad=null;return null})
+    variant.model=Object.assign(m,{name:CAST[0].name,face:CAST[0].face,ermyu:true});
+    return variant.model
+  }).catch(e=>{console.error(e);variant.load=null;return null})
 }
 let own=null; // 직접 넣은 모델
 async function loadGLB(buf){const b=$('start'),say=t=>{b.disabled=!!t||!own;$('load').textContent=t};say('모델 준비 중');await new Promise(r=>setTimeout(r,30));

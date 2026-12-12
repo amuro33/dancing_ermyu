@@ -22,7 +22,18 @@ function panel(h,p,a,b){$('eh').textContent=h;$('ep').textContent=p;$('go').text
 function mode(){syncMusic();shell.material.opacity=G.state=='title'?.7:1;document.body.classList.toggle('play',G.state=='play'||G.state=='dead');document.body.classList.toggle('clear',G.state=='clear');
   const t=G.state=='title';document.body.classList.toggle('title',t);$('title').hidden=!t||pageNow=='home';$('select').hidden=!t||pageNow!='home';$('hud').hidden=G.state=='title';$('map').hidden=$('pause').hidden=!(G.state=='play'||G.state=='dead')}
 function hud(){const s=STAGES[G.stage];$('sname').textContent=`${G.stage+1}. ${s.name}`;$('left').textContent=G.state=='clear'?0:need();$('score').textContent=G.score.toLocaleString();$('hearts').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<G.lives?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label','목숨 '+G.lives)}
-function begin(stage,fresh){if(fresh)G.score=0;G.lives=5;reset(stage);G.state='play';view();$('end').hidden=true;drop();mode();hud();mapBase();camA=0;document.activeElement?.blur();G.ready=1.3;toast('READY')}
+async function begin(stage,fresh){
+  if(model?.ermyu&&model!==ermyuFor(stage).model){
+    const button=$('go'),label=button.textContent,previous=model;
+    if(button.disabled)return;
+    button.disabled=true;button.textContent='에르뮤 준비 중';
+    const next=await prepareErmyu(stage);
+    button.disabled=false;button.textContent=label;
+    if(model!==previous||G.state==='title')return;
+    if(!next){toast('에르뮤를 불러오지 못했어요. 다시 시도하세요');return}
+    setModel(next)
+  }
+  if(fresh)G.score=0;G.lives=5;reset(stage);G.state='play';view();$('end').hidden=true;drop();mode();hud();mapBase();camA=0;document.activeElement?.blur();G.ready=1.3;toast('READY')}
 /* 메인화면: 첫 화면, 선택, 조작법, 내 모델 */
 let pageNow='home',waveT=0;
 function page(p){
@@ -71,7 +82,7 @@ addEventListener('keydown',e=>{if(G.state!='title')return;
 // 패널이 물결처럼 떼어졌다 다시 덮인다
 function wave(t,first){const thr=calm?.62:.56+.34*Math.sin(t*.45),gone=[];let ch=first;S.pc.forEach((c,p)=>{const o=c.y<.2||c.y>topY*FACE()||c.y/topY+c.x*.22>thr?1:0;if(o!=G.own[S.pf[p][0]]){ch=true;for(const f of S.pf[p])G.own[f]=o;if(o)gone.push(...S.pf[p])}});
   if(ch){sync();if(!first&&gone.length)burst(gone,14,.6)}}
-function title(keep){G.state='title';if(gameErmyu&&model===gameErmyu)setModel(CAST[0].model);reset(0);clearActors();hero.visible=false;$('end').hidden=true;G.own.fill(0);wave(waveT,true);
+function title(keep){G.state='title';if(model?.ermyu)setModel(CAST[0].model);reset(0);clearActors();hero.visible=false;$('end').hidden=true;G.own.fill(0);wave(waveT,true);
   if(!keep)pageNow='home';page(pageNow)}
 function pause(){if(G.state=='play'){G.state='pause';panel('일시정지','잠깐 쉬어가요.','계속하기','처음으로');mode()}else if(G.state=='pause'){G.state='play';$('end').hidden=true;drop();mode();document.activeElement?.blur()}}
 $('start').onclick=()=>{if(own){audio();setModel(own);begin(0,true)}};
@@ -122,7 +133,7 @@ function draw(dt,now){
   wire.count=0;if(G.trail.length&&G.state!='clear'){const t=G.trail;for(let k=1;k<t.length;k++)bar(wire,S.pos[t[k-1]],S.nor[t[k-1]],S.pos[t[k]],S.nor[t[k]],.016,.014);bar(wire,S.pos[t.at(-1)],S.nor[t.at(-1)],hp,hn,.016,.014)}wire.instanceMatrix.needsUpdate=true;
   for(let k=bits.length;k--;){const b=bits[k];b.t-=dt;b.v.y-=(b.g??6)*dt;b.p.addScaledVector(b.v,dt);b.r.x+=b.w*dt;if(b.t<=0)bits.splice(k,1)}
   shards.count=bits.length;bits.forEach((b,k)=>{M.compose(b.p,_q.setFromEuler(b.r),_s.setScalar(Math.min(1,b.t*3)));shards.setMatrixAt(k,M);shards.setColorAt(k,tmpC.set(b.c))});shards.instanceMatrix.needsUpdate=true;if(shards.instanceColor)shards.instanceColor.needsUpdate=true;
-  for(const m of [CAST[0].model,CAST[1].model,gameErmyu,own])if(m?.anim&&m.holder.visible)tick(m,dt,now);
+  for(const m of [CAST[0].model,CAST[1].model,ermyuBase.model,ermyuAzure.model,own])if(m?.anim&&m.holder.visible)tick(m,dt,now);
   // 카메라
   const tall=cam.aspect<1,wide=cam.aspect>1.15;let ta,ty,td,ly,ox=0,oy=0,lx=0,lz=0;
   if(picking()){const d=cur?1:-1,q=1-Math.exp(-dt*6);ta=d*.16+(calm?0:Math.sin(now*.25)*.05);ly=goT?2.2:1.62;ty=goT?2.2:1.85;lx=d*(goT?tall?.32:.95:tall?.02:.18);lz=goT?.5:0;td=goT?(tall?4.6:2.9):tall?Math.max(7.4,2.5/cam.aspect/.6887):Math.max(7.1,5.4/cam.aspect/.6887);oy=goT?0:tall?.13:.12;

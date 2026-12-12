@@ -24,6 +24,7 @@
 !/models/bunny.glb
 !/models/elf-web.glb
 !/models/ermyu-web.glb
+!/models/ermyu-stage2.glb
 !/models/punk-web.glb
 /tools/*
 !/tools/optimize.mjs

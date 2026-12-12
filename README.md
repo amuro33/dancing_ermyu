@@ -55,7 +55,8 @@ node src/build.js
 |---|---|
 | `models/bunny.glb` | 사과토끼 (플레이어, 리깅 및 달리기 동작 포함) |
 | `models/elf-web.glb` | 에르뮤 (캐릭터 선택 화면) |
-| `models/ermyu-web.glb` | 에르뮤 (플레이 및 클리어 화면, 리깅, 기쁨 점프, 걷기, 달리기) |
+| `models/ermyu-web.glb` | 에르뮤 (1·3스테이지, 기쁨 점프, 걷기, 달리기) |
+| `models/ermyu-stage2.glb` | 에르뮤 (2스테이지 아이스 새틴, 힙합 댄스, 손 흔들기, 걷기, 달리기) |
 | `models/punk-web.glb` | 움찡 (리깅, 춤 포함) |
 
 새 모델은 `tools/`에서 `npm install` 후 용량을 줄여 넣습니다.
