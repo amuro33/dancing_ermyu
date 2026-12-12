@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>댄스 땅따먹기 프로토타입</title>
+<meta name="claude:search" content="A 3D territory-capture arcade game in Korean, set in a dark velvet lounge with brass, spotlights and a marble stage. The player picks one of two characters standing together on a stage, who steps forward and performs a move when chosen, then runs over a translucent panelled column surrounding a 3D character in full costume, draws lines to claim panels while dodging drones, each claimed panel clears away, and the character dances when enough is cleared. Viewers can load their own GLB character model. Three stages, keyboard and touch. Similar to Qix and classic line-cutting arcade games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Black+Han+Sans&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6ead9;--bg:#140508;--gold:#d8ad62;--hot:#b3122c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:1px solid #d8ad6280;background:#1d090dd9;cursor:pointer;min-height:44px;border-radius:3px;padding:0 16px}
+button:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+.main{background:var(--hot);border-color:var(--hot);color:#fff;font-size:18px;font-weight:600;padding:12px 28px}
+.main:hover{background:#cf1a38}
+.main:disabled{opacity:.75;cursor:default}
+#hud{position:fixed;inset:14px 22px auto;display:flex;justify-content:space-between;align-items:start;pointer-events:none;text-shadow:0 2px 8px #000,0 0 2px #000}
+#hud>div{display:flex;flex-direction:column}
+#hud b{font:italic 600 56px/1 "IBM Plex Sans KR",sans-serif;color:#ffd873;font-variant-numeric:tabular-nums}
+#hud span{font-size:15px;border-top:2px solid var(--gold);padding-top:3px;margin:4px 0 12px;min-width:104px}
+#hud .r{text-align:right;align-items:flex-end}
+#hud .r b{font-size:38px}
+#hearts{display:flex;gap:8px}
+#hearts i{width:12px;height:12px;background:var(--gold);transform:rotate(45deg)}
+#hearts i.x{background:none;border:1px solid #d8ad6280}
+#tools{position:fixed;right:20px;top:124px;display:flex;gap:8px}
+#tools button{font-size:14px}
+#map{position:fixed;right:20px;bottom:20px;width:208px;height:135px;border:1px solid #d8ad6299;background:#0b0305}
+#toast{position:fixed;left:0;right:0;top:21%;text-align:center;font:400 42px/1.1 "Black Han Sans",serif;text-shadow:0 2px 18px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:opacity .25s;padding:0 16px}
+#toast.on{opacity:1}
+.panel{position:fixed;left:max(6vw,20px);top:50%;transform:translateY(-50%);width:min(390px,calc(100% - 40px))}
+h1{font:400 clamp(38px,6vw,52px)/1.05 "Black Han Sans",serif;margin:0 0 14px}
+.panel p{margin:0 0 18px}
+#title{text-shadow:0 1px 8px #000}
+#select{position:fixed;inset:0;text-shadow:0 2px 12px #000;transition:opacity .35s}
+#select::before{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#0a020400,#0a0204e6 78%);pointer-events:none}
+#select.go{opacity:0;pointer-events:none}
+#select h1{position:absolute;left:28px;top:20px;margin:0;font-size:30px;pointer-events:none}
+.side{position:absolute;top:0;bottom:0;width:50%;border:0;background:none;padding:0}
+#c0{left:0}#c1{right:0}.side:disabled{cursor:default}.side:focus-visible{outline:0}
+.side span{position:fixed;left:0;top:0;font-size:17px;font-weight:600;line-height:1;white-space:nowrap;padding:8px 14px;text-shadow:0 1px 6px #000,0 0 2px #000;opacity:.8}
+.side:hover span{opacity:1;color:#ffd873}.side.on span{opacity:0}.side.on:disabled span,.side.fail span{opacity:1}
+#card{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);text-align:center;width:min(440px,calc(100% - 40px));pointer-events:none}
+#card b{display:block;font:400 clamp(52px,7vw,84px)/1 "Black Han Sans",sans-serif}
+#card p{margin:6px 0 14px;font-size:17px}
+#card button{pointer-events:auto;min-width:250px}
+#select nav{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:4px}
+#select nav button{border:0;background:none;font-size:15px;padding:0 14px;text-shadow:inherit}
+#select nav button:not(:disabled):hover{color:#ffd873}#select nav button:disabled{color:#f6ead9b3;cursor:default}
+.title #tools{top:20px}
+@media(prefers-reduced-motion:reduce){#select{transition:none}}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:22px 0 0;font-size:15px}
+dt{color:var(--gold)}
+dd{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#title h2{font:400 34px/1.15 "Black Han Sans",serif;margin:0 0 16px}
+#title h3{font-weight:600;font-size:15px;margin:18px 0 8px}
+#load,#best{margin:0;font-size:15px}#load{margin-top:14px}#load:empty,#best:empty{display:none}
+#stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#stages button{padding:0 0 8px;overflow:hidden;font-size:14px;line-height:1.35}
+#stages i{display:block;height:46px;margin-bottom:8px}
+#stages button[aria-pressed=true]{border-color:var(--ink);background:#5a0d1b}
+#stages button:disabled{cursor:default;color:#f6ead999}#stages button:disabled i{opacity:.35}
+#end{top:auto;bottom:28px;transform:none;left:50%;translate:-50% 0;text-align:center;width:min(480px,calc(100% - 32px));background:#16060ae8;border:1px solid #d8ad6299;padding:14px}
+#end h2{font:400 28px/1.1 "Black Han Sans",serif;margin:0 0 4px}
+#end p{margin-bottom:10px}
+#end .row{justify-content:center;margin-top:0}
+#drop{position:fixed;inset:16px;border:2px dashed var(--gold);background:#140508d9;display:grid;place-items:center;font:400 34px "Black Han Sans",serif;pointer-events:none}
+#cut,#stick{position:fixed;bottom:80px;display:none;border-radius:50%;touch-action:none}
+#cut{right:20px;width:92px;height:92px;background:var(--hot);border-color:var(--gold);color:#fff;font-size:20px;font-weight:600;padding:0}
+#cut.on{background:#e0284a}
+#stick{left:20px;bottom:28px;width:130px;height:130px;background:#1d090d99;border:1px solid var(--gold)}
+#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:var(--gold)}
+.clear #hud>div:first-child{visibility:hidden}
+@media(pointer:coarse){.play #cut,.play #stick{display:block}#map{width:148px;height:96px}#cut{bottom:134px}}
+@media(max-width:700px),(max-aspect-ratio:1/1){
+ #full{display:none}#hud b{font-size:44px}#hud .r b{font-size:30px}#tools{flex-direction:column;top:16px}
+ .play #tools,.clear #tools{top:112px}
+ #title{top:auto;bottom:0;left:0;width:100%;transform:none;padding:72px 20px 22px;background:linear-gradient(#14050800,#140508e6 110px)}
+ #title h2{font-size:27px;margin-bottom:10px}.title #tools{top:auto;bottom:auto;top:12px;right:12px}#select h1{left:20px;top:18px;font-size:26px}#select nav button{font-size:14px;padding:0 8px}#stages i{height:30px}.row{margin-top:12px}
+ dl{margin-top:12px;gap:2px 12px}.panel p{margin-bottom:12px}
+}
+@media(max-height:620px) and (min-aspect-ratio:1/1){#title h2{font-size:28px;margin-bottom:10px}#stages i{height:28px}.row{margin-top:12px}#title h3{margin:10px 0 6px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="게임 화면"></canvas>
+<div id="hud" hidden>
+  <div><b id="time"></b><span>시간</span><b id="left"></b><span>남은 패널</span></div>
+  <div class="r"><b id="score"></b><span id="sname"></span><div id="hearts"></div></div>
+</div>
+<div id="tools"><button id="full" hidden>전체 화면</button><button id="mute">소리 끄기</button><button id="pause" hidden>일시정지</button></div>
+<canvas id="map" width="400" height="260" hidden aria-label="앞뒤 지도"></canvas>
+<div id="toast" role="status"></div>
+<div id="stick"><i></i></div><button id="cut">긋기</button>
+<section id="select" hidden>
+  <h1>댄스 땅따먹기</h1>
+  <button class="side" id="c0" disabled><span>불러오는 중</span></button>
+  <button class="side" id="c1" disabled><span>불러오는 중</span></button>
+  <div id="card"><b id="cname"></b><p id="cdesc"></p><button id="pickgo" class="main" disabled></button></div>
+  <nav><button data-go="help">조작법</button><button data-go="model">내 모델 넣기</button></nav>
+</section>
+<section id="title" class="panel">
+  <div data-page="pick" hidden>
+    <h2 id="who"></h2>
+    <p id="best"></p>
+    <h3>스테이지</h3>
+    <div id="stages"></div>
+    <div class="row"><button id="start" class="main">공략 시작</button><button data-go="home">캐릭터 다시 고르기</button></div>
+  </div>
+  <div data-page="help" hidden>
+    <h2>조작법</h2>
+    <p>선으로 둘러싼 칸의 가림막이 사라집니다. 보스가 없는 쪽이 내 땅이 되고, 선을 긋는 동안 적에게 닿으면 목숨을 잃습니다.</p>
+    <dl id="keys"><dt>방향키</dt><dd>이동 (WASD도 가능)</dd><dt>스페이스</dt><dd>누른 채 이동하면 선 긋기 시작</dd><dt>되돌아가기</dt><dd>긋던 선을 거꾸로 밟으면 취소</dd><dt>마우스 휠</dt><dd>확대와 축소 (+, - 키도 가능)</dd><dt>P</dt><dd>일시정지</dd></dl>
+    <div class="row"><button data-go="home">뒤로</button></div>
+  </div>
+  <div data-page="model" hidden>
+    <h2>내 모델 넣기</h2>
+    <p>GLB 파일을 고르거나 화면에 끌어다 놓으세요. 파일은 이 기기에서만 쓰이고 어디로도 올라가지 않습니다.</p>
+    <div class="row"><button id="glb" class="main">GLB 파일 고르기</button><button id="turn">90° 돌리기</button><input id="file" type="file" accept=".glb" hidden></div>
+    <div class="row"><button data-go="pick">이 모델로 시작</button><button data-go="home">뒤로</button></div>
+    <p id="load" role="status"></p>
+  </div>
+</section>
+<section id="end" class="panel" hidden><h2 id="eh"></h2><p id="ep"></p><div class="row"><button id="go" class="main"></button><button id="alt"></button></div></section>
+<div id="drop" hidden>GLB를 여기에 놓으세요</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+{

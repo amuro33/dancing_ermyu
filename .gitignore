@@ -1,0 +1,26 @@
+# 게임에 필요한 파일만 올린다
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/src/
+!/models/
+!/tools/
+/src/*
+!/src/head.html
+!/src/visual.js
+!/src/surface.js
+!/src/sound.js
+!/src/rules.js
+!/src/ui.js
+!/src/build.js
+!/src/serve.js
+!/src/t.js
+/models/*
+!/models/elf-web.glb
+!/models/punk-web.glb
+/tools/*
+!/tools/optimize.mjs
+!/tools/opt-rig.mjs
+!/tools/package.json
+!/tools/package-lock.json
