@@ -141,7 +141,6 @@ function draw(dt,now){
   comp.render();
   if(G.state=='play'||G.state=='dead'){const t=Math.max(0,Math.ceil(G.time));$('time').textContent=t;minimap()}
 }
-if(matchMedia('(pointer:coarse)').matches)$('keys').innerHTML='<dt>왼쪽 패드</dt><dd>미점령 영역으로 이동하면 자동으로 선 긋기</dd><dt>되돌아가기</dt><dd>긋던 선을 거꾸로 밟으면 취소</dd>';
 fitShell();choose(0);title();camY=1.5;look.y=1.55;
 let prev=performance.now();
 let slow=0,seen=0;
