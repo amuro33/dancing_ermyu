@@ -89,7 +89,13 @@ const picking=()=>G.state=='title'&&pageNow=='home';
 function view(){const d=picking(),t=G.state=='title';if(t)$('toast').classList.remove('on');key.angle=d?.2:.34;key.penumbra=d?.8:.55;if(!d){key.target.position.set(0,1.3,0);key.position.set(3.2,7.4,5.2);shock.visible=false}doll.root.visible=!d&&!model;
   for(const c of CAST)if(c.model){c.model.holder.visible=d||c.model==model;if(!d)tint(c.model,1)}if(own)own.holder.visible=!d&&own==model;
   if(d){shards.count=0;bits.length=0}else if(t){idle()}if(t)shell.visible=grid.visible=rails.visible=net.visible=!d;if(t)mode()}
-addEventListener('keydown',e=>{if(G.state!='title')return;
+addEventListener('keydown',e=>{
+  if(G.state==='clear'&&e.code==='Space'){
+    e.preventDefault();
+    if(!e.repeat)$('go').click();
+    return
+  }
+  if(G.state!='title')return;
   if(goT){e.preventDefault();return}
   if(e.key=='Enter'||e.code=='Space'){
     if(e.repeat){e.preventDefault();return}
