@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>댄스 땅따먹기 프로토타입</title>
+<title>이찌방 땅다먹기</title>
 <meta name="claude:search" content="A 3D territory-capture arcade game in Korean, set in a dark velvet lounge with brass, spotlights and a marble stage. The player picks one of two characters standing together on a stage, who steps forward and performs a move when chosen, then runs over a translucent panelled column surrounding a 3D character in full costume, draws lines to claim panels while dodging drones, each claimed panel clears away, and the character dances when enough is cleared. Viewers can load their own GLB character model. Three stages, keyboard and touch. Similar to Qix and classic line-cutting arcade games.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Black+Han+Sans&display=swap">
@@ -564,17 +564,31 @@ function roles(m,ermyu){const f=q=>m.clips.filter(c=>q.test(c.name)),w=f(/wave|g
     if(!i){i=T.AnimationUtils.subclip(w.at(-1),'idle',0,2,30);i.duration=1} // 대기 동작이 없으면 손 흔들기의 첫 자세로 선다
     m.anim={idle:i,act:w[1]||w[0]||d[0]||i,react:w.find(c=>c.duration>1)||i,dances:d.length?[...d,...w.slice(1,2)]:w.length?w:[i]};
   }
+  m.anim.walk=walk;
   m.alive=[];m.holder.traverse(o=>{if(o.isBone&&/(Spine1|Head)$/.test(o.name))m.alive.push({o,q:new T.Quaternion(),head:/Head$/.test(o.name)})})}
 function play(m,clip,fade=.25,once=false){if(m.cur==clip&&!once)return;const a=m.mixer.clipAction(clip),b=m.act;a.reset().setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity);a.clampWhenFinished=true;a.setEffectiveWeight(1).play();if(b&&b!=a){if(fade)a.crossFadeFrom(b,fade,false);else b.stop()}m.act=a;m.cur=clip;m.once=once}
 const _e=new T.Euler(),_aq=new T.Quaternion();
 function tick(m,dt,t){if(m.live)for(const b of m.alive)b.o.quaternion.copy(b.q);m.mixer.update(dt);if(m.once&&m.act.time>m.cur.duration-.3)play(m,m.anim.idle,.3);
   for(const b of m.alive){b.q.copy(b.o.quaternion);b.o.quaternion.multiply(_aq.setFromEuler(calm?_e.set(0,0,0):b.head?_e.set(.03*Math.sin(t*1.3),.09*Math.sin(t*.7),.04*Math.sin(t*.9)):_e.set(.02*Math.sin(t*1.9),.04*Math.sin(t*.8),.03*Math.sin(t*1.1))))}m.live=true}
 function stand(m){m.mixer.stopAllAction();m.act=m.cur=null;m.live=m.once=false;play(m,m.anim.idle,0);m.mixer.update(0);m.holder.updateMatrixWorld(true)}
-const danceCount=()=>model?.anim?model.anim.dances.length:3+(model?model.clips.length:0);
+// 3스테이지의 첫 동작은 캐릭터별 춤 목록과 무관하게 걷기로 고정한다.
+let clearClips=[];
+function startClearMotion(){
+  const anim=model?.anim;
+  if(!anim){G.dance=G.stage%3;return}
+  clearClips=anim.dances;
+  G.dance=anim.opening??G.stage%3;
+  if(G.stage===2&&anim.walk){
+    clearClips=[anim.walk,...anim.dances.filter(clip=>clip!==anim.walk)];
+    G.dance=0
+  }
+  dance(G.dance,0)
+}
+const danceCount=()=>model?.anim?clearClips.length:3+(model?model.clips.length:0);
 function apply(){if(!model)return;restore();
   if(model.rig)retarget();else{{const dip=1.56-doll.hips.position.y;model.holder.position.set(doll.hips.position.x*1.6,doll.root.position.y*2.5,0);model.holder.rotation.set(0,doll.root.rotation.y+doll.hips.rotation.y*1.6+doll.torso.rotation.y,doll.torso.rotation.z*.8+doll.hips.rotation.z);model.holder.scale.set(1+dip*.12,1-dip*.3,1+dip*.12)}}}
 function idle(){if(model?.anim){restore();stand(model);return}pose0();for(const [n,s] of [['L',1],['R',-1]]){doll['l'+n].rotation.z=.07*s;doll['f'+n].rotation.z=-.07*s}apply()}
-function dance(k,t){if(model?.anim){play(model,model.anim.dances[k%model.anim.dances.length],.35);return}if(k>=3&&model&&model.clips[k-3]){restore();model.mixer.stopAllAction();model.mixer.clipAction(model.clips[k-3]).play();model.mixer.setTime(t);return}
+function dance(k,t){if(model?.anim){play(model,clearClips[k%clearClips.length],.35);return}if(k>=3&&model&&model.clips[k-3]){restore();model.mixer.stopAllAction();model.mixer.clipAction(model.clips[k-3]).play();model.mixer.setTime(t);return}
   pose0();DANCES[k%3](t*BPS);apply()}
 
 /* 리깅 없는 T포즈 모델에 간단한 뼈와 가중치를 심는다. 좌표는 키 3, 정면 +z 기준 */
@@ -837,7 +851,7 @@ function hurt(){
   if(G.state!='play'||pl.inv>0)return;
   if(fx.shield){fx.shield=false;pl.inv=1.5;toast('방어막이 막았다!');sfx(300,.3,'sine',.2,900);return}
   G.lives--;G.state='dead';G.t=0;sfx(420,.5,'sawtooth',.12,60);G.trail=[];TE.clear();hud()}
-function win(){G.state='clear';if(model?.ermyu&&G.stage+1<STAGES.length)prepareErmyu(G.stage+1);G.t=0;G.dance=model?.anim?.opening??G.stage%3;const bonus=Math.round(G.time)*20+Math.round((pct()-STAGES[G.stage].goal)*100);G.score+=Math.max(0,bonus);
+function win(){G.state='clear';if(model?.ermyu&&G.stage+1<STAGES.length)prepareErmyu(G.stage+1);G.t=0;startClearMotion();const bonus=Math.round(G.time)*20+Math.round((pct()-STAGES[G.stage].goal)*100);G.score+=Math.max(0,bonus);
   const rest=[];for(let f=0;f<S.F;f++)if(!G.own[f])rest.push(f);burst(rest,500,1.6);shell.visible=grid.visible=rails.visible=net.visible=false;wire.count=0;clearActors();
   hero.visible=true;toast(STAGES[G.stage].name+' 클리어!');[0,4,7,12,16].forEach((n,k)=>sfx(hz(72+n),.3,'square',.07,0,k*.09));mode();hud();
   recordScore()

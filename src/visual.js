@@ -145,17 +145,31 @@ function roles(m,ermyu){const f=q=>m.clips.filter(c=>q.test(c.name)),w=f(/wave|g
     if(!i){i=T.AnimationUtils.subclip(w.at(-1),'idle',0,2,30);i.duration=1} // 대기 동작이 없으면 손 흔들기의 첫 자세로 선다
     m.anim={idle:i,act:w[1]||w[0]||d[0]||i,react:w.find(c=>c.duration>1)||i,dances:d.length?[...d,...w.slice(1,2)]:w.length?w:[i]};
   }
+  m.anim.walk=walk;
   m.alive=[];m.holder.traverse(o=>{if(o.isBone&&/(Spine1|Head)$/.test(o.name))m.alive.push({o,q:new T.Quaternion(),head:/Head$/.test(o.name)})})}
 function play(m,clip,fade=.25,once=false){if(m.cur==clip&&!once)return;const a=m.mixer.clipAction(clip),b=m.act;a.reset().setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity);a.clampWhenFinished=true;a.setEffectiveWeight(1).play();if(b&&b!=a){if(fade)a.crossFadeFrom(b,fade,false);else b.stop()}m.act=a;m.cur=clip;m.once=once}
 const _e=new T.Euler(),_aq=new T.Quaternion();
 function tick(m,dt,t){if(m.live)for(const b of m.alive)b.o.quaternion.copy(b.q);m.mixer.update(dt);if(m.once&&m.act.time>m.cur.duration-.3)play(m,m.anim.idle,.3);
   for(const b of m.alive){b.q.copy(b.o.quaternion);b.o.quaternion.multiply(_aq.setFromEuler(calm?_e.set(0,0,0):b.head?_e.set(.03*Math.sin(t*1.3),.09*Math.sin(t*.7),.04*Math.sin(t*.9)):_e.set(.02*Math.sin(t*1.9),.04*Math.sin(t*.8),.03*Math.sin(t*1.1))))}m.live=true}
 function stand(m){m.mixer.stopAllAction();m.act=m.cur=null;m.live=m.once=false;play(m,m.anim.idle,0);m.mixer.update(0);m.holder.updateMatrixWorld(true)}
-const danceCount=()=>model?.anim?model.anim.dances.length:3+(model?model.clips.length:0);
+// 3스테이지의 첫 동작은 캐릭터별 춤 목록과 무관하게 걷기로 고정한다.
+let clearClips=[];
+function startClearMotion(){
+  const anim=model?.anim;
+  if(!anim){G.dance=G.stage%3;return}
+  clearClips=anim.dances;
+  G.dance=anim.opening??G.stage%3;
+  if(G.stage===2&&anim.walk){
+    clearClips=[anim.walk,...anim.dances.filter(clip=>clip!==anim.walk)];
+    G.dance=0
+  }
+  dance(G.dance,0)
+}
+const danceCount=()=>model?.anim?clearClips.length:3+(model?model.clips.length:0);
 function apply(){if(!model)return;restore();
   if(model.rig)retarget();else{{const dip=1.56-doll.hips.position.y;model.holder.position.set(doll.hips.position.x*1.6,doll.root.position.y*2.5,0);model.holder.rotation.set(0,doll.root.rotation.y+doll.hips.rotation.y*1.6+doll.torso.rotation.y,doll.torso.rotation.z*.8+doll.hips.rotation.z);model.holder.scale.set(1+dip*.12,1-dip*.3,1+dip*.12)}}}
 function idle(){if(model?.anim){restore();stand(model);return}pose0();for(const [n,s] of [['L',1],['R',-1]]){doll['l'+n].rotation.z=.07*s;doll['f'+n].rotation.z=-.07*s}apply()}
-function dance(k,t){if(model?.anim){play(model,model.anim.dances[k%model.anim.dances.length],.35);return}if(k>=3&&model&&model.clips[k-3]){restore();model.mixer.stopAllAction();model.mixer.clipAction(model.clips[k-3]).play();model.mixer.setTime(t);return}
+function dance(k,t){if(model?.anim){play(model,clearClips[k%clearClips.length],.35);return}if(k>=3&&model&&model.clips[k-3]){restore();model.mixer.stopAllAction();model.mixer.clipAction(model.clips[k-3]).play();model.mixer.setTime(t);return}
   pose0();DANCES[k%3](t*BPS);apply()}
 
 /* 리깅 없는 T포즈 모델에 간단한 뼈와 가중치를 심는다. 좌표는 키 3, 정면 +z 기준 */
