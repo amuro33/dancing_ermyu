@@ -445,10 +445,11 @@ function animateBunny(dt){
   m.run.timeScale=fx.fast>0?1.5:1;
   m.run.paused=m.weight<.001;
   m.mixer.update(dt);
-  // 실제 이동하는 변을 기준으로 위쪽은 뒷모습, 아래쪽은 정면을 보여 준다.
+  // 정지하면 마지막으로 지나온 변을 기준으로 바라보던 방향을 유지한다.
   let facing=0;
-  if(moving){
-    stride.copy(S.pos[pl.to]).sub(S.pos[pl.n]).normalize();
+  if(G.state==='play'&&(moving||pl.prev>=0)){
+    const from=moving?pl.n:pl.prev,to=moving?pl.to:pl.n;
+    stride.copy(S.pos[to]).sub(S.pos[from]).normalize();
     if(stride.y>.5)facing=Math.PI;
     else if(stride.y>-.5)facing=.8*stride.dot(rightAxis.set(1,0,0).applyQuaternion(hero.quaternion))
   }
