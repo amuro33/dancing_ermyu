@@ -22,6 +22,26 @@ function panel(h,p,a,b){$('eh').textContent=h;$('ep').textContent=p;$('go').text
 function mode(){syncMusic();shell.material.opacity=G.state=='title'?.7:1;document.body.classList.toggle('play',G.state=='play'||G.state=='dead');document.body.classList.toggle('clear',G.state=='clear');
   const t=G.state=='title';document.body.classList.toggle('title',t);$('title').hidden=!t||pageNow=='home';$('select').hidden=!t||pageNow!='home';$('hud').hidden=G.state=='title';$('map').hidden=$('pause').hidden=!(G.state=='play'||G.state=='dead')}
 function hud(){const s=STAGES[G.stage];$('sname').textContent=`${G.stage+1}. ${s.name}`;$('left').textContent=G.state=='clear'?0:need();$('score').textContent=G.score.toLocaleString();$('hearts').innerHTML=[0,1,2,3,4].map(k=>`<i class="${k<G.lives?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label','목숨 '+G.lives)}
+const introDuration=2.5;
+function startIntro(stage){
+  const s=STAGES[stage];
+  $('intro').style.setProperty('--accent',s.accent);
+  $('introStage').textContent='STAGE '+String(stage+1).padStart(2,'0');
+  $('introPhrase').textContent=s.intro;
+  $('introName').textContent=model?.name||'마네킹';
+  $('introGoal').textContent=s.time+'초 안에 '+s.goal+'% 차지하기';
+  G.ready=introDuration
+}
+function drawIntro(){
+  const show=G.state==='play'&&G.ready>0;
+  if($('intro').hidden===show){
+    $('intro').hidden=!show;
+    document.body.classList.toggle('introducing',show)
+  }
+  if(!show)return;
+  const fade=calm?1:clamp(Math.min((introDuration-G.ready)/.24,G.ready/.45),0,1);
+  $('intro').style.opacity=fade
+}
 async function begin(stage,fresh){
   if(model?.ermyu&&model!==ermyuFor(stage).model){
     const button=$('go'),label=button.textContent,previous=model;
@@ -33,7 +53,7 @@ async function begin(stage,fresh){
     if(!next){toast('에르뮤를 불러오지 못했어요. 다시 시도하세요');return}
     setModel(next)
   }
-  if(fresh)G.score=0;G.lives=5;reset(stage);G.state='play';view();$('end').hidden=true;drop();mode();hud();mapBase();camA=0;document.activeElement?.blur();G.ready=1.3;toast('READY')}
+  if(fresh)G.score=0;G.lives=5;reset(stage);G.state='play';view();$('end').hidden=true;drop();mode();hud();mapBase();camA=0;document.activeElement?.blur();startIntro(stage)}
 /* 메인화면: 첫 화면, 선택, 조작법, 내 모델 */
 let pageNow='home',waveT=0;
 function page(p){
@@ -112,7 +132,7 @@ function size(){W=innerWidth;Hh=innerHeight;ren.setSize(W,Hh,false);comp.setPixe
 addEventListener('resize',size);size();
 function update(dt,now){
   G.t+=dt;
-  if(G.state=='play'&&G.ready>0){G.ready-=dt;return}
+  if(G.state=='play'&&G.ready>0){G.ready=Math.max(0,G.ready-dt);if(!G.ready)tap=null;return}
   if(G.state=='play'){
     pl.inv-=dt;fx.freeze-=dt;fx.fast-=dt;const old=Math.ceil(G.time);G.time-=dt;if(G.time<10&&Math.ceil(G.time)!=old)sfx(880,.06);
     step(dt);
@@ -121,6 +141,7 @@ function update(dt,now){
   }else if(G.state=='dead'&&G.t>1.1){if(G.lives<=0)over('게임 오버');else{pl.n=pl.to=pl.last;pl.prev=-1;pl.code=null;pl.mv=false;pl.t=0;pl.inv=2.5;G.state='play'}}
 }
 function draw(dt,now){
+  drawIntro();
   if(sea?.group.visible&&!calm)sea.time.value+=dt;
   const hot=G.state=='clear';beams.forEach((b,k)=>{const q=calm?0:now*(hot?1.1:.25)+k*1.3;b.rotation.set(.32*Math.sin(q)-b.position.z*.06,0,.32*Math.cos(q*.8)+b.position.x*.06);b.material.opacity=hot?.2:.09});
   rims.forEach((l,k)=>l.intensity=sea?.group.visible?40:hot&&!calm?150+60*Math.sin(now*BPS*Math.PI/2+k*Math.PI):hot||G.state=='title'?170:70);
@@ -146,6 +167,7 @@ function draw(dt,now){
       const l=$('c'+i).firstElementChild;cp.set(c.hx,3.25,c.hz).project(cam);l.style.transform=`translate(${clamp((cp.x+1)/2*W,50,W-50)}px,${Math.max(38,(1-cp.y)/2*Hh)}px) translate(-50%,-100%)`});
     shockT+=dt;shock.visible=shockT<.6;shock.scale.setScalar(.3+shockT*4.5);shock.material.opacity=Math.max(0,1-shockT/.6)}
   else if(G.state=='title'){if(!calm&&now-(title.at||0)>.15){title.at=now;waveT+=.15;wave(waveT)}const c=true;ta=calm?.3:.12+Math.sin(now*.3)*.45;ty=c?1.9:1.6;ly=c?1.85:1.62;td=tall?(c?9.4:8.6):c?5:5.5;if(tall)oy=c?.27:.2;else ox=-.2}
+  else if(G.state=='play'&&G.ready>.62&&!calm){ta=0;ty=1.62;ly=1.5;td=tall?8.4:6.4}
   else if(G.state=='clear'){ta=calm?0:Math.sin(G.t*.5)*(G.stage===2?.12:.5);ty=1.3;ly=1.55;td=tall?8.4:(sea?.group.visible?7:6.6);oy=tall?.07:.1}
   else{const c=_a.copy(S.cam[pl.n]).lerp(S.cam[pl.to],pl.t);ta=Math.hypot(c.x,c.z)>.25?Math.atan2(c.x,c.z):camA;lx=hp.x*.6;lz=hp.z*.6;ly=.35+hp.y*.85;ty=ly+.12+Math.max(0,c.y)*1.5;td=(tall?(sea?.group.visible?4.8:4):3)/zoom}
   const k=1-Math.exp(-dt*5),da=mod(ta-camA+Math.PI,TAU)-Math.PI;camA+=da*k;camY+=(ty-camY)*k;camD+=(td-camD)*k;look.y+=(ly-look.y)*k;look.x+=(lx-look.x)*k;look.z+=(lz-look.z)*k;offX+=(ox-offX)*k;offY+=(oy-offY)*k;

@@ -5,9 +5,9 @@ const wrapD=d=>mod(d+C/2,C)-C/2, hash=(i,j)=>Math.abs(Math.sin(i*12.9+j*78.2)*43
 
 /* ---------- 스테이지 데이터 ---------- */
 const STAGES=[
- {name:'네이비 수트',goal:70,time:150,boss:5,small:1,bugs:0,base:'#2b3b94',item:'#a12a4c',line:'#35d6e6',light:'#ffe9d6',rim:'#ff2744',rough:.62},
- {name:'아이스 새틴',goal:75,time:150,boss:6.5,small:2,bugs:1,base:'#5f9fc0',item:'#e9f7ff',line:'#0b3a6b',light:'#eef6ff',rim:'#2f8cff',rough:.28},
- {name:'블랙 골드',goal:80,time:170,boss:8,small:3,bugs:2,base:'#231d2b',item:'#a8741f',line:'#ffbf4d',light:'#fff0d8',rim:'#ff8a1f',rough:.35},
+ {name:'네이비 수트',intro:'노을빛으로 물든',accent:'#ffbe71',goal:70,time:150,boss:5,small:1,bugs:0,base:'#2b3b94',item:'#a12a4c',line:'#35d6e6',light:'#ffe9d6',rim:'#ff2744',rough:.62},
+ {name:'아이스 새틴',intro:'파도 위를 걷는',accent:'#81f5ff',goal:75,time:150,boss:6.5,small:2,bugs:1,base:'#5f9fc0',item:'#e9f7ff',line:'#0b3a6b',light:'#eef6ff',rim:'#2f8cff',rough:.28},
+ {name:'블랙 골드',intro:'한여름 해변의',accent:'#ffda79',goal:80,time:170,boss:8,small:3,bugs:2,base:'#231d2b',item:'#a8741f',line:'#ffbf4d',light:'#fff0d8',rim:'#ff8a1f',rough:.35},
 ];
 const G={state:'title',stage:0,score:0,lives:5,time:0,ready:0,own:null,line:null,trail:[],dance:0,t:0,best:0};
 
