@@ -132,13 +132,8 @@ function roles(m,ermyu){const f=q=>m.clips.filter(c=>q.test(c.name)),w=f(/wave|g
   const hiphop=f(/^Hip_Hop_Dance_2$/i)[0];
   if(ermyu&&hiphop&&turn&&w.length&&walk&&run){
     const idle=T.AnimationUtils.subclip(hiphop,'idle',0,1,30);idle.duration=1;
-    // 원본의 전진 거리를 빼서 반복할 때 무대 중앙에 머물게 한다.
-    const dance=hiphop.clone(),hips=dance.tracks.find(t=>t.name.endsWith('Hips.position'));
-    if(hips){
-      const z=hips.values,travel=z[z.length-1]-z[2];
-      hips.times.forEach((t,k)=>z[3*k+2]-=travel*t/dance.duration)
-    }
-    m.anim={idle,react:w[0],dances:[dance,loopTurn(turn),...w,walk,run],opening:0};
+    // 3스테이지는 기존 대기 자세만 유지하고 클리어 시 걷기로 시작한다.
+    m.anim={idle,react:w[0],dances:[walk,loopTurn(turn),...w,run],opening:0};
   }else if(ermyu&&i&&turn&&w.length&&walk&&run){
     m.anim={idle:i,react:w[0],dances:[loopTurn(turn),...w,walk,run],opening:0};
   }else if(ermyu&&jump&&walk&&run){
