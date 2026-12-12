@@ -59,26 +59,26 @@ function win(){G.state='clear';G.t=0;G.dance=model?.anim?.opening??G.stage%3;con
 function over(why){G.state='over';mode();panel(why,`패널 ${need()}개가 남았어요. 점수 ${G.score.toLocaleString()}`,'이 스테이지 다시','처음으로')}
 
 /* 화면에서 누른 방향에 가장 가까운 변을 고른다. 같은 키를 누르고 있으면 가던 방향을 이어 굽은 면도 돌아간다 */
-const can=x=>G.trail.length||cutHeld||safe(x.e);
 const _w=new V3(),_d=new V3(),_r=new V3(),_u=new V3();
 function pick(dir){const n=S.nor[pl.n],same=pl.code===dir;_r.setFromMatrixColumn(cam.matrixWorld,0);_u.setFromMatrixColumn(cam.matrixWorld,1);
   _w.set(0,0,0).addScaledVector(_r,dir[0]).addScaledVector(_u,dir[1]);_w.addScaledVector(n,-_w.dot(n));
   if(!same&&_w.length()>.15)_w.normalize();
-  const ahead=S.nb[pl.n].filter(x=>x.to!=pl.prev);let best=null,bs=same&&ahead.length==1?-.9:G.trail.length||cutHeld?.4:.18;for(const x of S.nb[pl.n]){if(same&&x.to==pl.prev&&!(G.trail.length&&pl.back))continue;if(!can(x))continue;
+  const ahead=S.nb[pl.n].filter(x=>x.to!=pl.prev);let best=null,bs=same&&ahead.length==1?-.9:.4;for(const x of S.nb[pl.n]){if(same&&x.to==pl.prev&&!(G.trail.length&&pl.back))continue;
     _d.copy(S.pos[x.to]).sub(S.pos[pl.n]);unitv(_d.addScaledVector(n,-_d.dot(n)));let s=_w.dot(_d)+(same?.75*pl.mom.dot(_d):0);if(G.trail.length>1&&x.to==G.trail.at(-2))s-=.15;if(s>bs){bs=s;best=x}}
   return best}
 // 선 중간에서 옆으로 누르면, 그 방향으로 꺾을 수 있는 가장 가까운 갈림길 쪽으로 한 칸 보낸다
 function assist(dir){_r.setFromMatrixColumn(cam.matrixWorld,0);_u.setFromMatrixColumn(cam.matrixWorld,1);let best=null,bd=9;
-  for(const x of S.nb[pl.n]){if(!can(x)||G.trail.length&&x.to==G.trail.at(-2))continue;let from=pl.n,at=x.to;
+  for(const x of S.nb[pl.n]){if(G.trail.length&&x.to==G.trail.at(-2))continue;let from=pl.n,at=x.to;
     for(let k=1;k<bd;k++){const n=S.nor[at];_w.set(0,0,0).addScaledVector(_r,dir[0]).addScaledVector(_u,dir[1]);_w.addScaledVector(n,-_w.dot(n));if(_w.length()>.15)_w.normalize();
-      if(S.nb[at].some(y=>y.to!=from&&can(y)&&_w.dot(unitv(_d.copy(S.pos[y.to]).sub(S.pos[at])))>.5)){best=x;bd=k;break}
-      const nx=S.nb[at].filter(y=>y.to!=from&&can(y));if(nx.length!=1)break;from=at;at=nx[0].to}}
+      if(S.nb[at].some(y=>y.to!=from&&_w.dot(unitv(_d.copy(S.pos[y.to]).sub(S.pos[at])))>.5)){best=x;bd=k;break}
+      const nx=S.nb[at].filter(y=>y.to!=from);if(nx.length!=1)break;from=at;at=nx[0].to}}
   return best}
 function step(dt){
   let d=dt*(fx.fast>0?1.5:1)*(G.trail.length?10:12)*.068/S.h;
   while(d>0){
     if(!pl.mv){let x=null,code=null;for(const w of wants()){x=pick(w);if(x){code=w;break}}if(!x&&!tap&&wants().length)x=assist(wants()[0]);tap=null;if(!x){if(!held.length&&!joy)pl.code=null;return}
       pl.code=code;pl.to=x.to;pl.e=x.e;pl.mv=true;pl.t=0;pl.back=G.trail.length>1&&G.trail.at(-2)==x.to;
+      // 미점령 영역에 들어가는 첫 변부터 자동으로 선을 긋는다.
       if(!G.trail.length&&!safe(x.e)){G.trail=[pl.n];pl.last=pl.n}}
     const m=Math.min(d,1-pl.t);pl.t+=m;d-=m;
     if(pl.t>=1-1e-6){pl.prev=pl.n;pl.mom.copy(S.pos[pl.to]).sub(S.pos[pl.n]);pl.n=pl.to;pl.mv=false;pl.t=0;const n=S.nor[pl.n];unitv(pl.mom.addScaledVector(n,-pl.mom.dot(n)));

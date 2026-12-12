@@ -1,17 +1,14 @@
 /* ---------- 입력 ---------- */
-let held=[],cutHeld=false,joy=null,tap=null;
+let held=[],joy=null,tap=null;
 const KEY={ArrowRight:0,KeyD:0,ArrowLeft:1,KeyA:1,ArrowUp:2,KeyW:2,ArrowDown:3,KeyS:3};
 const wants=()=>joy||(tap?[tap,...held]:held).map(k=>DIRS[KEY[k]]);
 addEventListener('keydown',e=>{
   if(e.code in KEY){e.preventDefault();if(!e.repeat)tap=e.code,held=[e.code,...held.filter(k=>k!=e.code)]}
-  else if(e.code=='Space'&&G.state=='play'){e.preventDefault();cutHeld=true}
   else if(e.repeat)return;
   else if(e.code=='KeyP'||e.code=='Escape')pause();else if(e.code=='KeyM')$('mute').click()});
-addEventListener('keyup',e=>{held=held.filter(k=>k!=e.code);if(e.code=='Space')cutHeld=false});
-const drop=()=>{held=[];tap=null;cutHeld=false;joy=null;$('cut').classList.remove('on')};
+addEventListener('keyup',e=>{held=held.filter(k=>k!=e.code)});
+const drop=()=>{held=[];tap=null;joy=null};
 addEventListener('blur',()=>{drop();if(G.state=='play')pause()});
-$('cut').onpointerdown=e=>{e.preventDefault();$('cut').setPointerCapture(e.pointerId);cutHeld=true;$('cut').classList.add('on')};
-$('cut').onpointerup=$('cut').onpointercancel=()=>{cutHeld=false;$('cut').classList.remove('on')};
 const st=$('stick'),kn=st.firstElementChild;
 const joyMove=e=>{const r=st.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y)||1,k=Math.min(1,40/l);kn.style.transform=`translate(${x*k}px,${y*k}px)`;
   if(l<14){joy=null;return}const h=DIRS[x>0?0:1],v=DIRS[y<0?2:3];joy=Math.abs(x)>Math.abs(y)?(Math.abs(y)>l*.38?[h,v]:[h]):(Math.abs(x)>l*.38?[v,h]:[v])};
@@ -144,11 +141,11 @@ function draw(dt,now){
   comp.render();
   if(G.state=='play'||G.state=='dead'){const t=Math.max(0,Math.ceil(G.time));$('time').textContent=t;minimap()}
 }
-if(matchMedia('(pointer:coarse)').matches)$('keys').innerHTML='<dt>왼쪽 패드</dt><dd>이동</dd><dt>긋기 버튼</dt><dd>누른 채 이동하면 선 긋기 시작</dd><dt>되돌아가기</dt><dd>긋던 선을 거꾸로 밟으면 취소</dd>';
+if(matchMedia('(pointer:coarse)').matches)$('keys').innerHTML='<dt>왼쪽 패드</dt><dd>미점령 영역으로 이동하면 자동으로 선 긋기</dd><dt>되돌아가기</dt><dd>긋던 선을 거꾸로 밟으면 취소</dd>';
 fitShell();choose(0);title();camY=1.5;look.y=1.55;
 let prev=performance.now();
 let slow=0,seen=0;
 function loop(ms){const raw=ms-prev;if(raw<200){seen++;if(raw>24)slow++;if(seen>=90){if(slow>55&&ren.getPixelRatio()>.75){ren.setPixelRatio(Math.max(.75,ren.getPixelRatio()*.75));size()}seen=slow=0}}const dt=clamp((ms-prev)/1000,0,.05);prev=ms;if(G.state!='pause')update(dt,ms/1000);draw(G.state=='pause'?0:dt,ms/1000);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 (async()=>{await fetchCast(0);await fetchCast(1);$('c'+cur).focus({focusVisible:false});})();
-window.proto={CAST,choose,ren,confirmCast,G,T,doll,dance,turn,take,get model(){return model},get pl(){return pl},get zoom(){return zoom},get S(){return S},get TE(){return TE},get bugs(){return bugs},get foes(){return foes},get fx(){return fx},update,draw,begin,win,pct,hold(d,c){held=d;cutHeld=c},set time(t){G.time=t}};
+window.proto={CAST,choose,ren,confirmCast,G,T,doll,dance,turn,take,get model(){return model},get pl(){return pl},get zoom(){return zoom},get S(){return S},get TE(){return TE},get bugs(){return bugs},get foes(){return foes},get fx(){return fx},update,draw,begin,win,pct,hold(d){held=d},set time(t){G.time=t}};

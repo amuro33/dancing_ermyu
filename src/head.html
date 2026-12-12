@@ -66,13 +66,10 @@ dd{margin:0}
 #end p{margin-bottom:10px}
 #end .row{justify-content:center;margin-top:0}
 #drop{position:fixed;inset:16px;border:2px dashed var(--gold);background:#140508d9;display:grid;place-items:center;font:400 34px "Black Han Sans",serif;pointer-events:none}
-#cut,#stick{position:fixed;bottom:80px;display:none;border-radius:50%;touch-action:none}
-#cut{right:20px;width:92px;height:92px;background:var(--hot);border-color:var(--gold);color:#fff;font-size:20px;font-weight:600;padding:0}
-#cut.on{background:#e0284a}
-#stick{left:20px;bottom:28px;width:130px;height:130px;background:#1d090d99;border:1px solid var(--gold)}
+#stick{position:fixed;display:none;border-radius:50%;touch-action:none;left:20px;bottom:28px;width:130px;height:130px;background:#1d090d99;border:1px solid var(--gold)}
 #stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:var(--gold)}
 .clear #hud>div:first-child{visibility:hidden}
-@media(pointer:coarse){.play #cut,.play #stick{display:block}#map{width:148px;height:96px}#cut{bottom:134px}}
+@media(pointer:coarse){.play #stick{display:block}#map{width:148px;height:96px}}
 @media(max-width:700px),(max-aspect-ratio:1/1){
  #full{display:none}#hud b{font-size:44px}#hud .r b{font-size:30px}#tools{flex-direction:column;top:16px}
  .play #tools,.clear #tools{top:112px}
@@ -93,7 +90,7 @@ dd{margin:0}
 <div id="tools"><button id="full" hidden>전체 화면</button><button id="mute">소리 끄기</button><button id="pause" hidden>일시정지</button></div>
 <canvas id="map" width="400" height="260" hidden aria-label="앞뒤 지도"></canvas>
 <div id="toast" role="status"></div>
-<div id="stick"><i></i></div><button id="cut">긋기</button>
+<div id="stick"><i></i></div>
 <section id="select" hidden>
   <h1>댄스 땅따먹기</h1>
   <button class="side" id="c0" disabled><span>불러오는 중</span></button>
@@ -105,7 +102,7 @@ dd{margin:0}
   <div data-page="help" hidden>
     <h2>조작법</h2>
     <p>선으로 둘러싼 칸의 가림막이 사라집니다. 보스가 없는 쪽이 내 땅이 되고, 선을 긋는 동안 적에게 닿으면 목숨을 잃습니다.</p>
-    <dl id="keys"><dt>← / → 또는 A / D</dt><dd>캐릭터 선택</dd><dt>Space / Enter</dt><dd>캐릭터 확정 및 게임 시작</dd><dt>방향키</dt><dd>이동 (WASD도 가능)</dd><dt>스페이스</dt><dd>누른 채 이동하면 선 긋기 시작</dd><dt>되돌아가기</dt><dd>긋던 선을 거꾸로 밟으면 취소</dd><dt>마우스 휠</dt><dd>확대와 축소 (+, - 키도 가능)</dd><dt>P</dt><dd>일시정지</dd></dl>
+    <dl id="keys"><dt>← / → 또는 A / D</dt><dd>캐릭터 선택</dd><dt>Space / Enter</dt><dd>캐릭터 확정 및 게임 시작</dd><dt>방향키 / WASD</dt><dd>미점령 영역으로 이동하면 자동으로 선 긋기</dd><dt>되돌아가기</dt><dd>긋던 선을 거꾸로 밟으면 취소</dd><dt>마우스 휠</dt><dd>확대와 축소 (+, - 키도 가능)</dd><dt>P</dt><dd>일시정지</dd></dl>
     <div class="row"><button data-go="home">뒤로</button></div>
   </div>
   <div data-page="model" hidden>
