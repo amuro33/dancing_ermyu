@@ -445,9 +445,15 @@ function animateBunny(dt){
   m.run.timeScale=fx.fast>0?1.5:1;
   m.run.paused=m.weight<.001;
   m.mixer.update(dt);
-  // 가로 이동 시 얼굴이 보이는 범위 안에서 진행 방향으로 몸을 돌린다.
-  const side=moving?stride.copy(S.pos[pl.to]).sub(S.pos[pl.n]).normalize().dot(rightAxis.set(1,0,0).applyQuaternion(hero.quaternion)):0;
-  bunny.rotation.y+=(side*.8-bunny.rotation.y)*blend
+  // 실제 이동하는 변을 기준으로 위쪽은 뒷모습, 아래쪽은 정면을 보여 준다.
+  let facing=0;
+  if(moving){
+    stride.copy(S.pos[pl.to]).sub(S.pos[pl.n]).normalize();
+    if(stride.y>.5)facing=Math.PI;
+    else if(stride.y>-.5)facing=.8*stride.dot(rightAxis.set(1,0,0).applyQuaternion(hero.quaternion))
+  }
+  const turn=mod(facing-bunny.rotation.y+Math.PI,TAU)-Math.PI;
+  bunny.rotation.y+=turn*blend
 }
 const ghost=new T.Mesh(new T.RingGeometry(.084,.09,40),new T.MeshBasicMaterial({color:'#fff0cf',transparent:true,opacity:.28,depthTest:false,side:T.DoubleSide}));ghost.renderOrder=9;hero.add(ghost); // 몸에 가려져도 위치가 보이게
 const ringM=new T.Mesh(new T.TorusGeometry(.092,.003,8,48),glow('#fff0cf'));hero.add(ringM);ahead(hero);
