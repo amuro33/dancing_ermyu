@@ -66,7 +66,7 @@ node src/build.js
 |---|---|
 | `models/bunny.glb` | 사과토끼 (플레이어, 리깅 및 달리기 동작 포함) |
 | `models/elf-web.glb` | 에르뮤 (캐릭터 선택 화면) |
-| `models/ermyu-web.glb` | 에르뮤 (1스테이지, 기쁨 점프, 걷기, 달리기) |
+| `models/Pearl-Refined.glb` | 에르뮤 (1스테이지 진주빛 무인도, 대기, 손 흔들기, 댄스) |
 | `models/ermyu-stage2.glb` | 에르뮤 (2스테이지 아이스 새틴, 대기, 걷다가 방향 전환, 손 흔들기, 걷기, 달리기) |
 | `models/ermyu-stage3.glb` | 에르뮤 (3스테이지 한여름 해변, 클리어 시 걷기, 방향 전환, 손 흔들기, 달리기) |
 | `models/punk-web.glb` | 움찡 (리깅, 춤 포함) |

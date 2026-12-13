@@ -1,9 +1,9 @@
 /* 한여름 해변. 물가의 젖은 모래와 포말은 같은 파도 위치를 사용한다. */
 const beachProps=[];
-function createBeach(){
+function createBeach(island=false){
   const beach=new T.Group();
   scene.add(beach);
-  const sand=std('#ffdb96',.94,0,{envMapIntensity:.12});
+  const sand=std(island?'#ffe9b6':'#ffdb96',.94,0,{envMapIntensity:.12});
   sand.onBeforeCompile=shader=>{
     shader.uniforms.tide=sea.time;
     shader.uniforms.grain={value:sea.noise};
@@ -20,7 +20,7 @@ function createBeach(){
       float r=length(p);
       float fine=sandNoise(p*195.);
       float drift=sandNoise(p*1.8);
-      float bank=5.2+.38*sin(p.x*1.3+p.y)+.18*drift;
+      float bank=${island?4.45:5.2}+.38*sin(p.x*1.3+p.y)+.18*drift;
       float edge=r-bank+.33*sin(tide*1.3+p.x*.45)+.1*sandNoise(p*5.+tide*.35);
       vec3 dry=diffuseColor.rgb*(.82+.21*fine+.09*drift);
       vec3 wet=vec3(.50,.315,.15)*(.96+.12*fine);
@@ -88,7 +88,27 @@ function createBeach(){
     for(let j=0;j<3;j++)mesh(new T.SphereGeometry(.135,10,8),bark,g,.8+.16*Math.cos(j*2.1),2.7,.16*Math.sin(j*2.1));
     shade(g,0,0,.52,.31)
   }
-  for(let i=0;i<3;i++){
+  if(island){
+    const stone=paint('#8b8278'),lightStone=paint('#c5b6a0'),jade=paint('#34ab58'),lime=paint('#a7d745');
+    for(let i=0;i<5;i++){
+      const a=-.79+i*TAU/5;
+      const group=prop(a,3.6,a*.74);
+      const tree=new T.Group();group.add(tree);
+      tree.scale.set(i%2?-.78:.85,i%2?.76:.95,.89);
+      palm(tree);
+      for(let j=0;j<6;j++){
+        const r=.16+.34*hash(j,i),x=(j-2.5)*.37;
+        const rock=mesh(new T.DodecahedronGeometry(r,0),j%2?stone:lightStone,group,x,.1,-.23+hash(i,j)*.42);
+        rock.rotation.set(j,.2*i,j*.5);rock.scale.y=.72;
+        shade(group,x,0,r*1.1,r*.85)
+      }
+      for(let j=0;j<18;j++){
+        const blade=mesh(new T.SphereGeometry(1,7,5),j%2?jade:lime,group,j%2?.61:-.55,.23,.24);
+        blade.scale.set(.085,.27+hash(i,j)*.38,.08);
+        blade.rotation.order='YXZ';blade.rotation.set(.48+hash(j,i),j*2.4,0)
+      }
+    }
+  }else for(let i=0;i<3;i++){
     umbrella(prop(.68+i*TAU/3,4.08,.39+i*TAU/3),[red,blue,yellow][i]);
     palm(prop(-.83+i*TAU/3,4.27,-.54+i*TAU/3))
   }
@@ -98,7 +118,7 @@ function createBeach(){
 function updateBeach(camera){
   const portrait=cam.aspect<.85;
   for(const prop of beachProps){
-    const {g,a,r,portraitAngle}=prop;
+    const {g,a,r,portraitAngle}=prop;if(!g.parent.visible)continue;
     if(prop.portrait!==portrait){
       const angle=portrait?portraitAngle:a;
       g.position.set(Math.sin(angle)*r,0,-Math.cos(angle)*r);

@@ -5,7 +5,7 @@ const wrapD=d=>mod(d+C/2,C)-C/2, hash=(i,j)=>Math.abs(Math.sin(i*12.9+j*78.2)*43
 
 /* ---------- 스테이지 데이터 ---------- */
 const STAGES=[
- {name:'네이비 수트',intro:'노을빛으로 물든',accent:'#ffbe71',goal:70,time:150,boss:5,small:1,bugs:0,base:'#2b3b94',item:'#a12a4c',line:'#35d6e6',light:'#ffe9d6',rim:'#ff2744',rough:.62},
+ {name:'진주빛 무인도',intro:'햇살 가득한 무인도의',accent:'#ffed99',goal:70,time:150,boss:5,small:1,bugs:0,base:'#2b3b94',item:'#a12a4c',line:'#35d6e6',light:'#ffe9d6',rim:'#ff2744',rough:.62},
  {name:'아이스 새틴',intro:'파도 위를 걷는',accent:'#81f5ff',goal:75,time:150,boss:6.5,small:2,bugs:1,base:'#5f9fc0',item:'#e9f7ff',line:'#0b3a6b',light:'#eef6ff',rim:'#2f8cff',rough:.28},
  {name:'블랙 골드',intro:'한여름 해변의',accent:'#ffda79',goal:80,time:170,boss:8,small:3,bugs:2,base:'#231d2b',item:'#a8741f',line:'#ffbf4d',light:'#fff0d8',rim:'#ff8a1f',rough:.35},
 ];
@@ -214,7 +214,7 @@ const tint=(m,k)=>{for(const [a,c] of m.mats)a.color.copy(c).multiplyScalar(k*(m
 function setModel(m){if(model&&model!=m)model.holder.visible=false;model=m;tint(m,1);m.holder.visible=true;if(!m.map)bind();idle();fitShell()}
 function useModel(m){setModel(m);title(true)}
 // 선택 화면의 고정 포즈와 인게임 리깅 모델은 별도로 보관한다.
-const ermyuVariants=['ermyu-web','ermyu-stage2','ermyu-stage3'].map(file=>({url:'models/'+file+'.glb'}));
+const ermyuVariants=['Pearl-Refined','ermyu-stage2','ermyu-stage3'].map(file=>({url:'models/'+file+'.glb'}));
 const ermyuFor=stage=>ermyuVariants[stage];
 function prepareErmyu(stage=0){
   const variant=ermyuFor(stage);

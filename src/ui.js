@@ -53,7 +53,7 @@ async function begin(stage,fresh){
     if(!next){toast('에르뮤를 불러오지 못했어요. 다시 시도하세요');return}
     setModel(next)
   }
-  if(fresh)G.score=0;G.lives=5;reset(stage);G.state='play';view();$('end').hidden=true;drop();mode();hud();mapBase();camA=0;document.activeElement?.blur();startIntro(stage)}
+  if(fresh)G.score=0;G.lives=5;reset(stage);G.state='play';view();setScenery(stage);$('end').hidden=true;drop();mode();hud();mapBase();camA=0;document.activeElement?.blur();startIntro(stage)}
 /* 메인화면: 첫 화면, 선택, 조작법, 내 모델 */
 let pageNow='home',waveT=0;
 function page(p){
@@ -179,7 +179,7 @@ function draw(dt,now){
   const k=1-Math.exp(-dt*5),da=mod(ta-camA+Math.PI,TAU)-Math.PI;camA+=da*k;camY+=(ty-camY)*k;camD+=(td-camD)*k;look.y+=(ly-look.y)*k;look.x+=(lx-look.x)*k;look.z+=(lz-look.z)*k;offX+=(ox-offX)*k;offY+=(oy-offY)*k;
   cam.position.set(look.x+Math.sin(camA)*camD,Math.max(.12,camY),look.z+Math.cos(camA)*camD);if(G.state=='dead'&&!calm)cam.position.y+=Math.sin(now*60)*.05*Math.max(0,.5-G.t);
   if(picking()&&shockT<.3&&!calm)cam.position.y+=Math.sin(now*70)*.035*(1-shockT/.3);cam.lookAt(look);cam.setViewOffset(W,Hh,offX*W,offY*Hh,W,Hh);fill.position.copy(cam.position);
-  if(shore?.visible)updateBeach(cam.position);
+  if(shore?.visible||isle?.visible)updateBeach(cam.position);
   comp.render();
   if(G.state=='play'||G.state=='dead'){const t=Math.max(0,Math.ceil(G.time));$('time').textContent=t;minimap()}
 }

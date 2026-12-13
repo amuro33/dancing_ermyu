@@ -4,7 +4,7 @@ const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 let pl={n:0,to:0,e:0,t:0,mv:false,inv:0,last:0,prev:-1,code:null,mom:new V3()},foes=[],bugs=[],items=[],fx={},TE=new Set(),start0=0;
 const ppos=o=>o.copy(S.pos[pl.n]).lerp(S.pos[pl.mv?pl.to:pl.n],pl.t),pnor=o=>unitv(o.copy(S.nor[pl.n]).lerp(S.nor[pl.mv?pl.to:pl.n],pl.t));
 
-function paint(){const s=STAGES[G.stage];setScenery(G.stage);S.col=S.pf.map((_,p)=>new T.Color(s.base).offsetHSL(0,0,(hash(p,3)-.5)*.04));for(const o of items)S.col[S.pan[o.f]].set(s.item);
+function paint(){const s=STAGES[G.stage];setScenery(G.state==='title'?-1:G.stage);S.col=S.pf.map((_,p)=>new T.Color(s.base).offsetHSL(0,0,(hash(p,3)-.5)*.04));for(const o of items)S.col[S.pan[o.f]].set(s.item);
   grid.material.color.set(s.line);key.color.set(s.light);for(const l of rims)l.color.set(s.rim);for(const b of beams)b.material.color.set(s.light);strip.material.color.set(s.rim).multiplyScalar(3)}
 function sync(){
   const a=S.geo.attributes.color;for(let f=0;f<S.F;f++){const c=S.col[S.pan[f]],o=G.own[f]?0:1;for(let k=0;k<6;k++)a.setXYZW(f*6+k,c.r,c.g,c.b,o)}a.needsUpdate=true;

@@ -8,10 +8,10 @@ function createSea(){
   noise.wrapS=noise.wrapT=T.RepeatWrapping;
   noise.magFilter=noise.minFilter=T.LinearFilter;
   noise.needsUpdate=true;
-  const time={value:0},summer={value:false};
+  const time={value:0},summer={value:false},island={value:false};
   const sky=new T.Mesh(new T.SphereGeometry(40,48,24),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
-    uniforms:{grain:{value:noise},time,summer},
+    uniforms:{grain:{value:noise},time,summer,island},
     vertexShader:`
       varying vec3 ray;
       void main(){
@@ -22,7 +22,7 @@ function createSea(){
       varying vec3 ray;
       uniform sampler2D grain;
       uniform float time;
-      uniform bool summer;
+      uniform bool summer,island;
       float n(vec2 p){
         vec2 f=fract(p);
         return texture2D(grain,(floor(p)+f*f*(3.-2.*f)+.5)/256.).r;
@@ -39,6 +39,7 @@ function createSea(){
         vec3 c;
         if(y>=0.){
           c=mix(vec3(.29,.72,.89),vec3(.003,.092,.42),smoothstep(-.045,.37,y));
+          if(island)c=mix(vec3(.61,.93,1.),vec3(.018,.40,.89),smoothstep(-.03,.44,y));
           // 구름층
           vec2 p=dir*9.+vec2(time*.026,0.);
           float h=layers(p);
@@ -64,6 +65,7 @@ function createSea(){
           float ripples=n(p*5.3+time*.27+2.*swell);
           float wave=swell*.64+ripples*.36;
           c=mix(vec3(.013,.135,.33),vec3(.008,.64,.65),smoothstep(.0,.32,depth));
+          if(island)c=mix(vec3(.01,.29,.66),vec3(.045,.86,.74),smoothstep(.0,.22,depth));
           c*=.62+.72*wave;
           c+=vec3(.025,.19,.17)*smoothstep(.49,.57,wave);
           float crest=smoothstep(.72,.78,wave);
@@ -76,7 +78,7 @@ function createSea(){
         float angle=atan(dir.x,-dir.y);
         float x=mod(angle+.24,1.570796)-.5;
         float v=y+.023+.001*sin(1.8*time);
-        if(abs(x)<.03&&v>-.008&&v<.057){
+        if(!island&&abs(x)<.03&&v>-.008&&v<.057){
           if(v<0.&&abs(x)<.027+v*.8)c=vec3(.016,.051,.087);
           if(v>.002&&x>0.&&x<(.057-v)*.34)c=vec3(1.,.94,.8);
           if(v>.004&&x<-.002&&x>-.002-(.046-v)*.4)c=vec3(.88,.37,.12);
@@ -96,17 +98,19 @@ function createSea(){
   }
   const light=new T.HemisphereLight('#d3f4ff','#78c6df',.64);
   group.add(light);
-  return {group,time,summer,platform,noise}
+  return {group,time,summer,island,platform,noise}
 }
-let sea,shore;
+let sea,shore,isle;
 function setScenery(stage){
-  const ocean=stage===1||stage===2;
+  const ocean=stage>=0;
   if(ocean&&!sea)sea=createSea();
   if(sea){
     sea.group.visible=ocean;
     sea.platform.visible=stage===1;
-    sea.summer.value=stage===2
+    sea.summer.value=stage!==1;sea.island.value=stage===0
   }
+  if(stage===0&&!isle)isle=createBeach(true);
+  if(isle)isle.visible=stage===0;
   if(stage===2&&!shore)shore=createBeach();
   if(shore)shore.visible=stage===2;
   stageG.visible=curtain.visible=houseLights.visible=!ocean;
